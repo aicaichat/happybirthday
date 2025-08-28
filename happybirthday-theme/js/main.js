@@ -1,0 +1,1644 @@
+jQuery(document).ready(function($) {
+    
+    // Initialize advanced effects
+    initParticleSystem();
+    initParallaxEffects();
+    initAdvancedInteractions();
+    
+    // Initialize stats
+    loadStats();
+    loadWishes();
+    
+    // Refresh stats every 30 seconds
+    setInterval(loadStats, 30000);
+    
+    // Refresh wishes every 45 seconds
+    setInterval(loadWishes, 45000);
+    
+    // Modal functions
+    window.openWishModal = function() {
+        $('#wishModal').removeClass('hidden').addClass('flex');
+        $('body').css('overflow', 'hidden');
+        
+        // Track modal open
+        trackEvent('modal_opened', {
+            modal_type: 'wish_form',
+            timestamp: new Date().toISOString()
+        });
+    };
+    
+    window.closeWishModal = function() {
+        $('#wishModal').addClass('hidden').removeClass('flex');
+        $('body').css('overflow', 'auto');
+    };
+    
+    window.closeSuccessModal = function() {
+        $('#successModal').addClass('hidden').removeClass('flex');
+        $('body').css('overflow', 'auto');
+        
+        // Scroll to wishes section to show the new wish
+        const $wishesSection = $('#starryWishWall');
+        if ($wishesSection.length && $wishesSection.offset()) {
+            $('html, body').animate({
+                scrollTop: $wishesSection.offset().top - 100
+            }, 1000);
+        }
+    };
+    
+    // Event listeners
+    $('#makeWishBtn, #makeWishBtn2').on('click', function() {
+        openWishModal();
+    });
+    
+    // Form submission
+    $('#wishForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const $form = $(this);
+        const $submitBtn = $form.find('button[type="submit"]');
+        const originalText = $submitBtn.text();
+        
+        // Disable button and show loading
+        $submitBtn.prop('disabled', true).text('✨ Sending your wish...');
+        
+        // Get form data
+        const formData = {
+            action: 'submit_wish',
+            name: $form.find('input[name="name"]').val(),
+            wish: $form.find('textarea[name="wish"]').val(),
+            birthday: $form.find('input[name="birthday"]').val(),
+            country: $form.find('input[name="country"]').val(),
+            nonce: $form.find('input[name="wish_nonce"]').val()
+        };
+        
+        // Track form submission attempt
+        trackEvent('wish_form_submitted', {
+            has_name: !!formData.name,
+            has_birthday: !!formData.birthday,
+            has_country: !!formData.country,
+            wish_length: formData.wish.length,
+            timestamp: new Date().toISOString()
+        });
+        
+        // Submit via AJAX
+        $.post(happybirthday_ajax.ajax_url, formData)
+            .done(function(response) {
+                if (response.success) {
+                    // Close wish modal and show success
+                    closeWishModal();
+                    $('#successModal').removeClass('hidden').addClass('flex');
+                    
+                    // Create confetti
+                    createConfetti();
+                    
+                    // Reset form
+                    $form[0].reset();
+                    
+                    // Reload wishes after a delay
+                    setTimeout(function() {
+                        loadWishes();
+                        loadStats();
+                    }, 1000);
+                    
+                    // Track successful submission with slogan context
+                    trackEvent('wish_submitted_success', {
+                        wish_id: response.data.wish_id,
+                        slogan_context: 'where_birthday_wishes_come_true',
+                        conversion_source: 'main_cta',
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                } else {
+                    alert('Error: ' + response.data);
+                    
+                    // Track submission error
+                    trackEvent('wish_submission_error', {
+                        error: response.data,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+            })
+            .fail(function() {
+                alert('Network error. Please try again.');
+                
+                // Track network error
+                trackEvent('wish_submission_network_error', {
+                    timestamp: new Date().toISOString()
+                });
+            })
+            .always(function() {
+                // Re-enable button
+                $submitBtn.prop('disabled', false).text(originalText);
+            });
+    });
+    
+    // Load statistics
+    function loadStats() {
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'get_stats',
+            nonce: happybirthday_ajax.nonce
+        })
+        .done(function(response) {
+            if (response.success) {
+                const data = response.data;
+                
+                // Animate counter
+                animateCounter('#wishCount', data.total);
+                animateCounter('#todayWishes', data.today);
+            }
+        });
+    }
+    
+    // Load wishes (legacy single-source loader)
+    function loadWishes() {
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'get_wishes',
+            limit: 6,
+            offset: 0,
+            nonce: happybirthday_ajax.nonce
+        })
+        .done(function(response) {
+            if (response.success) {
+                renderWishes(response.data);
+            }
+        });
+    }
+
+    // ================================
+    // Unified Sky: Wishes + Celebrities in one wall
+    // ================================
+    const SUPERSTAR_THRESHOLD = 20; // blessings needed to glow like a superstar
+
+    function loadUnifiedSky() {
+        const wishesReq = $.post(happybirthday_ajax.ajax_url, {
+            action: 'get_wishes',
+            limit: 50,
+            offset: 0,
+            nonce: happybirthday_ajax.nonce
+        });
+        const celebsReq = $.post(happybirthday_ajax.ajax_url, {
+            action: 'get_today_celebrities',
+            nonce: happybirthday_ajax.nonce
+        });
+
+        $.when(wishesReq, celebsReq).done(function(wishesRes, celebsRes) {
+            const wishesOk = wishesRes && wishesRes[0] && wishesRes[0].success;
+            const celebsOk = celebsRes && celebsRes[0] && celebsRes[0].success;
+            const wishes = wishesOk ? wishesRes[0].data : [];
+            const celebs = celebsOk ? celebsRes[0].data : [];
+            renderUnifiedStars(wishes, celebs);
+            updateUnifiedStats(wishes, celebs);
+        });
+    }
+
+    function renderUnifiedStars(wishes, celebrities) {
+        const $wall = $('#starryWishWall');
+        if (!$wall.length) return;
+
+        $wall.find('.star-wish').remove();
+
+        const total = wishes.length + celebrities.length;
+        const placeStar = (idx, $el) => {
+            const wallWidth = $wall.width() || 800;
+            const wallHeight = $wall.height() || 600;
+            const pad = 60;
+            const x = pad + Math.random() * (wallWidth - 2 * pad);
+            const y = pad + Math.random() * (wallHeight - 2 * pad);
+            const floatDuration = 6 + Math.random() * 6;
+            $el.css({
+                left: x + 'px',
+                top: y + 'px',
+                '--float-duration': floatDuration + 's',
+                '--float-delay': Math.random() * 2 + 's',
+                '--pulse-delay': Math.random() * 3 + 's',
+                opacity: 0,
+                transform: 'scale(0)'
+            });
+            $wall.append($el);
+            setTimeout(() => {
+                $el.animate({ opacity: 1 }, 800).css({
+                    transform: 'scale(1)',
+                    transition: 'transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+            }, 100 + idx * 60);
+        };
+
+        // Wishes as stars
+        wishes.forEach((wish, i) => {
+            const $star = $('<div class="star-wish"></div>');
+            if ((wish.blessings || 0) >= SUPERSTAR_THRESHOLD) {
+                $star.addClass('superstar');
+            }
+            $star.data('wish', wish);
+            $star.on('click', function(){ openWishDetail(wish, $(this)); });
+            $star.on('mouseenter', function(){ $(this).css('transform','scale(1.3)'); createStarTrail($(this)); })
+                 .on('mouseleave', function(){ $(this).css('transform','scale(1)'); });
+            placeStar(i, $star);
+        });
+
+        // Celebrities as golden stars
+        celebrities.forEach((celeb, i) => {
+            const $star = $('<div class="star-wish celebrity"></div>');
+            $star.data('celebrity', celeb);
+            $star.on('click', function(){ openCelebrityDetail(celeb, null); });
+            $star.on('mouseenter', function(){ $(this).css('transform','scale(1.3)'); })
+                 .on('mouseleave', function(){ $(this).css('transform','scale(1)'); });
+            placeStar(wishes.length + i, $star);
+        });
+    }
+
+    function updateUnifiedStats(wishes, celebrities) {
+        const totalStars = wishes.length + celebrities.length;
+        const totalLikes = wishes.reduce((s,w)=>s+(w.likes||0),0);
+        const totalBlessings = wishes.reduce((s,w)=>s+(w.blessings||0),0) + celebrities.reduce((s,c)=>s+(c.blessing_count||0),0);
+        animateCounter('#totalStars', totalStars);
+        animateCounter('#totalLikes', totalLikes);
+        animateCounter('#totalBlessings', totalBlessings);
+    }
+    
+    // Render wishes as stars in the starry wall
+    function renderWishes(wishes) {
+        const $wall = $('#starryWishWall');
+        
+        if (wishes.length === 0) {
+            $wall.html('<div class="absolute inset-0 flex items-center justify-center text-muted">No wishes yet. Be the first to make a wish! ✨</div>');
+            return;
+        }
+        
+        // Clear existing stars
+        $wall.find('.star-wish').remove();
+        
+        // Create stars for each wish
+        wishes.forEach((wish, index) => {
+            setTimeout(() => {
+                createWishStar(wish, index);
+            }, index * 200);
+        });
+        
+        // Update stats
+        updateWallStats(wishes);
+    }
+    
+    // Create a star for a wish
+    function createWishStar(wish, index) {
+        const $wall = $('#starryWishWall');
+        if (!$wall.length) return;
+        
+        const wallWidth = $wall.width() || 800;
+        const wallHeight = $wall.height() || 600;
+        
+        // Random position avoiding edges
+        const x = 60 + Math.random() * (wallWidth - 120);
+        const y = 60 + Math.random() * (wallHeight - 120);
+        
+        // Random animation properties
+        const floatDuration = 6 + Math.random() * 6;
+        const pulseDuration = 2 + Math.random() * 2;
+        const starSize = 20 + Math.random() * 8;
+        
+        const $star = $(`
+            <div class="star-wish" data-wish-index="${index}">
+            </div>
+        `);
+        
+        // Set CSS custom properties for animations
+        $star.css({
+            '--float-duration': floatDuration + 's',
+            '--float-delay': Math.random() * 2 + 's',
+            '--pulse-delay': Math.random() * 3 + 's',
+            '--star-size': starSize + 'px',
+            left: x + 'px',
+            top: y + 'px'
+        });
+        
+        // Store wish data
+        $star.data('wish', wish);
+        
+        // Add click handler
+        $star.on('click', function() {
+            openWishDetail(wish, $(this));
+        });
+        
+        // Add hover effects
+        $star.on('mouseenter', function() {
+            $(this).css('transform', 'scale(1.3)');
+            createStarTrail($(this));
+        }).on('mouseleave', function() {
+            $(this).css('transform', 'scale(1)');
+        });
+        
+        // Animate star appearance
+        $star.css({
+            opacity: 0,
+            transform: 'scale(0)'
+        });
+        
+        $wall.append($star);
+        
+        // Animate in
+        setTimeout(() => {
+            $star.animate({
+                opacity: 1
+            }, 800).css({
+                transform: 'scale(1)',
+                transition: 'transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+            });
+        }, 100);
+    }
+    
+    // Create star trail effect on hover
+    function createStarTrail($star) {
+        if (!$star || !$star.length) return;
+        
+        const starPosition = $star.position();
+        if (!starPosition) return;
+        
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                const $trail = $('<div class="star-trail">✨</div>');
+                $trail.css({
+                    position: 'absolute',
+                    left: starPosition.left + Math.random() * 40 - 20 + 'px',
+                    top: starPosition.top + Math.random() * 40 - 20 + 'px',
+                    fontSize: '12px',
+                    pointerEvents: 'none',
+                    zIndex: 5,
+                    animation: 'starTrailFade 2s ease-out forwards'
+                });
+                
+                const $wall = $('#starryWishWall');
+                if ($wall.length) {
+                    $wall.append($trail);
+                }
+                
+                setTimeout(() => $trail.remove(), 2000);
+            }, i * 100);
+        }
+    }
+    
+    // Update wall statistics
+    function updateWallStats(wishes) {
+        const totalWishes = wishes.length;
+        const totalLikes = wishes.reduce((sum, wish) => sum + (wish.likes || 0), 0);
+        const totalBlessings = wishes.reduce((sum, wish) => sum + (wish.blessings || 0), 0);
+        
+        animateCounter('#totalStars', totalWishes);
+        animateCounter('#totalLikes', totalLikes);
+        animateCounter('#totalBlessings', totalBlessings);
+    }
+    
+    // Update wall stats from server
+    function updateWallStatsFromServer() {
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'get_wishes',
+            limit: 50, // Get more wishes for accurate stats
+            offset: 0,
+            nonce: happybirthday_ajax.nonce
+        }).done(function(response) {
+            if (response.success) {
+                updateWallStats(response.data);
+            }
+        });
+    }
+    
+    // Animate counter
+    function animateCounter(selector, targetValue) {
+        const $element = $(selector);
+        const currentValue = parseInt($element.text().replace(/,/g, '')) || 0;
+        
+        if (currentValue === targetValue) return;
+        
+        const increment = targetValue > currentValue ? 1 : -1;
+        const duration = Math.min(Math.abs(targetValue - currentValue) * 50, 2000);
+        const steps = Math.abs(targetValue - currentValue);
+        const stepDuration = duration / steps;
+        
+        let current = currentValue;
+        const timer = setInterval(function() {
+            current += increment;
+            $element.text(current.toLocaleString());
+            
+            if (current === targetValue) {
+                clearInterval(timer);
+            }
+        }, stepDuration);
+    }
+    
+    // Create confetti effect
+    function createConfetti() {
+        const $confetti = $('#confetti');
+        const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'];
+        
+        // Clear existing confetti
+        $confetti.empty();
+        
+        for (let i = 0; i < 50; i++) {
+            const $piece = $('<div class="confetti-piece"></div>');
+            $piece.css({
+                left: Math.random() * 100 + '%',
+                backgroundColor: colors[Math.floor(Math.random() * colors.length)],
+                animationDelay: Math.random() * 3 + 's'
+            });
+            
+            $confetti.append($piece);
+            
+            // Remove after animation
+            setTimeout(function() {
+                $piece.remove();
+            }, 3000);
+        }
+    }
+    
+    // Track events
+    function trackEvent(eventType, eventData) {
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'track_event',
+            event_type: eventType,
+            event_data: JSON.stringify(eventData),
+            nonce: happybirthday_ajax.nonce
+        });
+    }
+    
+    // Utility function to escape HTML
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // Track button clicks
+    $(document).on('click', '.magic-button', function() {
+        const buttonText = $(this).text().trim();
+        trackEvent('button_clicked', {
+            button_text: buttonText,
+            button_location: $(this).attr('id') || 'unknown',
+            timestamp: new Date().toISOString()
+        });
+    });
+    
+    // Track form field interactions
+    $('#wishForm input, #wishForm textarea').on('focus', function() {
+        trackEvent('form_field_focused', {
+            field_name: $(this).attr('name'),
+            timestamp: new Date().toISOString()
+        });
+    });
+    
+    // Track modal close events
+    $('.modal-backdrop').on('click', function() {
+        trackEvent('modal_closed', {
+            close_method: 'backdrop_click',
+            timestamp: new Date().toISOString()
+        });
+    });
+    
+    // Track wish card interactions
+    $(document).on('mouseenter', '.wish-card', function() {
+        trackEvent('wish_card_hovered', {
+            timestamp: new Date().toISOString()
+        });
+    });
+    
+    // Performance tracking
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            const perfData = performance.timing;
+            const loadTime = perfData.loadEventEnd - perfData.navigationStart;
+            
+            trackEvent('page_performance', {
+                load_time: loadTime,
+                dom_ready: perfData.domContentLoadedEventEnd - perfData.navigationStart,
+                first_paint: perfData.responseEnd - perfData.navigationStart,
+                slogan_visible: $('.brand-slogan').is(':visible'),
+                timestamp: new Date().toISOString()
+            });
+        }, 0);
+    });
+    
+    // Track slogan visibility and engagement
+    function trackSloganEngagement() {
+        const $slogan = $('.brand-slogan');
+        if ($slogan.length) {
+            // Track when slogan comes into view
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        trackEvent('slogan_viewed', {
+                            slogan_text: $slogan.text().trim(),
+                            viewport_percentage: Math.round(entry.intersectionRatio * 100),
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                });
+            }, { threshold: 0.5 });
+            
+            observer.observe($slogan[0]);
+            
+            // Track slogan clicks (if clickable)
+            $slogan.on('click', function() {
+                trackEvent('slogan_clicked', {
+                    slogan_text: $(this).text().trim(),
+                    timestamp: new Date().toISOString()
+                });
+            });
+        }
+    }
+    
+    // Initialize slogan tracking
+    trackSloganEngagement();
+    
+    // Advanced Effects Functions
+    
+    // Initialize particle system
+    function initParticleSystem() {
+        const $container = $('#particlesContainer');
+        if (!$container.length) return;
+        
+        // Create particles
+        for (let i = 0; i < 50; i++) {
+            createParticle($container);
+        }
+        
+        // Continuously add new particles
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                createParticle($container);
+            }
+        }, 2000);
+    }
+    
+    function createParticle($container) {
+        const $particle = $('<div class="particle"></div>');
+        const startX = Math.random() * 100;
+        const endX = startX + (Math.random() - 0.5) * 40;
+        const duration = 10 + Math.random() * 10;
+        const opacity = 0.3 + Math.random() * 0.5;
+        
+        $particle.css({
+            '--start-x': startX + '%',
+            '--end-x': endX + '%',
+            '--duration': duration + 's',
+            '--opacity': opacity,
+            left: startX + '%'
+        });
+        
+        $container.append($particle);
+        
+        // Remove particle after animation
+        setTimeout(() => {
+            $particle.remove();
+        }, duration * 1000);
+    }
+    
+    // Initialize parallax effects
+    function initParallaxEffects() {
+        let ticking = false;
+        
+        function updateParallax() {
+            const scrolled = window.pageYOffset;
+            const parallaxElements = document.querySelectorAll('.parallax-element');
+            
+            parallaxElements.forEach((element, index) => {
+                const speed = 0.5 + (index * 0.1);
+                const yPos = -(scrolled * speed);
+                element.style.transform = `translateY(${yPos}px)`;
+            });
+            
+            ticking = false;
+        }
+        
+        function requestTick() {
+            if (!ticking) {
+                requestAnimationFrame(updateParallax);
+                ticking = true;
+            }
+        }
+        
+        window.addEventListener('scroll', requestTick);
+    }
+    
+    // Initialize advanced interactions
+    function initAdvancedInteractions() {
+        // Enhanced button interactions
+        $('.magic-button').on('mouseenter', function() {
+            $(this).addClass('breathing-glow');
+            createButtonSparkles($(this));
+        }).on('mouseleave', function() {
+            $(this).removeClass('breathing-glow');
+        });
+        
+        // Mouse trail effect
+        let mouseTrail = [];
+        $(document).on('mousemove', function(e) {
+            if (mouseTrail.length > 10) {
+                mouseTrail.shift();
+            }
+            
+            mouseTrail.push({
+                x: e.pageX,
+                y: e.pageY,
+                time: Date.now()
+            });
+            
+            // Create trail particles occasionally
+            if (Math.random() > 0.95) {
+                createTrailParticle(e.pageX, e.pageY);
+            }
+        });
+        
+        // Enhanced form interactions
+        $('#wishForm input, #wishForm textarea').on('focus', function() {
+            $(this).parent().addClass('breathing-glow');
+            createFormSparkles($(this));
+        }).on('blur', function() {
+            $(this).parent().removeClass('breathing-glow');
+        });
+        
+        // Wish card interactions
+        $(document).on('mouseenter', '.wish-card', function() {
+            const $card = $(this);
+            $card.addClass('breathing-glow');
+            
+            // Add floating hearts
+            setTimeout(() => {
+                createFloatingHearts($card);
+            }, 200);
+        }).on('mouseleave', '.wish-card', function() {
+            $(this).removeClass('breathing-glow');
+        });
+    }
+    
+    // Create button sparkles
+    function createButtonSparkles($button) {
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                const $sparkle = $('<div class="sparkle-effect">✨</div>');
+                $sparkle.css({
+                    position: 'absolute',
+                    left: Math.random() * 100 + '%',
+                    top: Math.random() * 100 + '%',
+                    fontSize: '12px',
+                    pointerEvents: 'none',
+                    zIndex: 10,
+                    animation: 'sparkleFloat 2s ease-out forwards'
+                });
+                
+                $button.append($sparkle);
+                
+                setTimeout(() => $sparkle.remove(), 2000);
+            }, i * 100);
+        }
+    }
+    
+    // Create trail particle
+    function createTrailParticle(x, y) {
+        const $particle = $('<div class="trail-particle"></div>');
+        $particle.css({
+            position: 'fixed',
+            left: x + 'px',
+            top: y + 'px',
+            width: '4px',
+            height: '4px',
+            background: 'radial-gradient(circle, rgba(255, 215, 0, 0.8) 0%, transparent 70%)',
+            borderRadius: '50%',
+            pointerEvents: 'none',
+            zIndex: 1000,
+            animation: 'trailFade 1s ease-out forwards'
+        });
+        
+        $('body').append($particle);
+        
+        setTimeout(() => $particle.remove(), 1000);
+    }
+    
+    // Create form sparkles
+    function createFormSparkles($input) {
+        const $container = $input.parent();
+        
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => {
+                const $sparkle = $('<div class="form-sparkle">✨</div>');
+                $sparkle.css({
+                    position: 'absolute',
+                    right: '10px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    fontSize: '10px',
+                    opacity: 0.7,
+                    animation: 'formSparkle 1.5s ease-out forwards'
+                });
+                
+                $container.css('position', 'relative').append($sparkle);
+                
+                setTimeout(() => $sparkle.remove(), 1500);
+            }, i * 200);
+        }
+    }
+    
+    // Create floating hearts
+    function createFloatingHearts($card) {
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => {
+                const hearts = ['💖', '💝', '✨', '🌟', '💫'];
+                const heart = hearts[Math.floor(Math.random() * hearts.length)];
+                
+                const $heart = $(`<div class="floating-heart">${heart}</div>`);
+                $heart.css({
+                    position: 'absolute',
+                    left: Math.random() * 80 + 10 + '%',
+                    top: '100%',
+                    fontSize: '14px',
+                    pointerEvents: 'none',
+                    zIndex: 10,
+                    animation: 'heartFloat 3s ease-out forwards'
+                });
+                
+                $card.css('position', 'relative').append($heart);
+                
+                setTimeout(() => $heart.remove(), 3000);
+            }, i * 300);
+        }
+    }
+    
+    // Add sparkle effect to wish cards
+    function addSparkleEffect($card) {
+        const $sparkleContainer = $card.find('.wish-sparkle');
+        
+        setInterval(() => {
+            if (Math.random() > 0.8) {
+                const $sparkle = $('<span>✨</span>');
+                $sparkle.css({
+                    position: 'absolute',
+                    right: Math.random() * 20 + 'px',
+                    top: Math.random() * 20 + 'px',
+                    fontSize: '8px',
+                    opacity: 0.6,
+                    animation: 'wishSparkle 2s ease-out forwards'
+                });
+                
+                $sparkleContainer.css('position', 'relative').append($sparkle);
+                
+                setTimeout(() => $sparkle.remove(), 2000);
+            }
+        }, 3000);
+    }
+    
+    // Enhanced confetti with more particles and effects
+    function createConfetti() {
+        const $confetti = $('#confetti');
+        const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff'];
+        const shapes = ['●', '■', '▲', '★', '♦', '♥', '♠', '♣'];
+        
+        // Clear existing confetti
+        $confetti.empty();
+        
+        // Create more particles with different shapes
+        for (let i = 0; i < 100; i++) {
+            const $piece = $('<div class="confetti-piece"></div>');
+            const shape = shapes[Math.floor(Math.random() * shapes.length)];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            $piece.css({
+                left: Math.random() * 100 + '%',
+                color: color,
+                fontSize: Math.random() * 10 + 10 + 'px',
+                animationDelay: Math.random() * 3 + 's',
+                animationDuration: (2 + Math.random() * 2) + 's'
+            }).text(shape);
+            
+            $confetti.append($piece);
+            
+            // Remove after animation
+            setTimeout(() => $piece.remove(), 5000);
+        }
+        
+        // Add screen flash effect
+        const $flash = $('<div class="screen-flash"></div>');
+        $flash.css({
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            background: 'rgba(255, 215, 0, 0.3)',
+            pointerEvents: 'none',
+            zIndex: 9999,
+            animation: 'screenFlash 0.5s ease-out forwards'
+        });
+        
+        $('body').append($flash);
+        setTimeout(() => $flash.remove(), 500);
+    }
+    
+    // Add CSS animations dynamically
+    const dynamicStyles = `
+        @keyframes sparkleFloat {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-30px) scale(0.5); }
+        }
+        
+        @keyframes trailFade {
+            0% { opacity: 0.8; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.3); }
+        }
+        
+        @keyframes formSparkle {
+            0% { opacity: 0; transform: translateY(-50%) scale(0.5); }
+            50% { opacity: 1; transform: translateY(-50%) scale(1); }
+            100% { opacity: 0; transform: translateY(-50%) scale(0.5); }
+        }
+        
+        @keyframes heartFloat {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(0.5); }
+        }
+        
+        @keyframes wishSparkle {
+            0% { opacity: 0.6; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.3); }
+        }
+        
+        @keyframes screenFlash {
+            0% { opacity: 0.3; }
+            50% { opacity: 0.1; }
+            100% { opacity: 0; }
+        }
+    `;
+    
+    $('<style>').text(dynamicStyles).appendTo('head');
+    
+    // Wish Detail Modal Functions
+    let currentWish = null;
+    let currentStar = null;
+    
+    // Open wish detail modal
+    function openWishDetail(wish, $star) {
+        currentWish = wish;
+        currentStar = $star;
+        
+        // Populate modal content
+        $('#modalWishText').text(wish.wish);
+        $('#modalWisher').text(wish.name || 'Anonymous');
+        $('#modalLocation').text(wish.country || '');
+        $('#modalTime').text(wish.time || '');
+        $('#modalLikes').text(wish.likes || 0);
+        $('#modalBlessings').text(wish.blessings || 0);
+        $('#modalViews').text(wish.views || 0);
+        
+        // Update star in modal based on wish state
+        let starEmoji = '⭐';
+        if (wish.blessed) starEmoji = '🌟';
+        else if (wish.liked) starEmoji = '💫';
+        $('#modalStar').text(starEmoji);
+        
+        // Update button states
+        const $likeBtn = $('#likeBtn');
+        const $blessBtn = $('#blessBtn');
+        
+        if (wish.liked) {
+            $likeBtn.addClass('liked');
+            $likeBtn.find('span:last').text('Liked');
+        } else {
+            $likeBtn.removeClass('liked');
+            $likeBtn.find('span:last').text('Like');
+        }
+        
+        if (wish.blessed) {
+            $blessBtn.addClass('blessed');
+            $blessBtn.find('span:last').text('Blessed');
+        } else {
+            $blessBtn.removeClass('blessed');
+            $blessBtn.find('span:last').text('Bless');
+        }
+        
+        // Show modal with animation
+        $('#wishModalBackdrop').removeClass('hidden');
+        $('#wishDetailModal').addClass('show');
+        
+        // Track view in database
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'track_wish_view',
+            wish_id: wish.id,
+            nonce: happybirthday_ajax.nonce
+        });
+        
+        // Track view in analytics
+        trackWishInteraction('view', wish);
+        
+        // Create divine light effect
+        createDivineLight();
+        
+        // Play modal sound
+        playModalSound();
+    }
+    
+    // Close wish detail modal
+    window.closeWishDetail = function() {
+        $('#wishDetailModal').removeClass('show');
+        setTimeout(() => {
+            $('#wishModalBackdrop').addClass('hidden');
+        }, 400);
+        
+        currentWish = null;
+        currentStar = null;
+    };
+    
+    // Like wish function
+    $('#likeBtn').on('click', function() {
+        if (!currentWish) return;
+        
+        const $btn = $(this);
+        const isLiked = $btn.hasClass('liked');
+        
+        if (isLiked) {
+            // Unlike
+            currentWish.likes = Math.max(0, (currentWish.likes || 0) - 1);
+            currentWish.liked = false;
+            $btn.removeClass('liked');
+            $btn.find('span:last').text('Like');
+            
+            if (currentStar) {
+                currentStar.removeClass('liked');
+            }
+        } else {
+            // Like
+            currentWish.likes = (currentWish.likes || 0) + 1;
+            currentWish.liked = true;
+            $btn.addClass('liked');
+            $btn.find('span:last').text('Liked');
+            
+            if (currentStar) {
+                currentStar.addClass('liked');
+            }
+            
+            // Create heart particles
+            createHeartParticles();
+            playLikeSound();
+        }
+        
+        // Update display
+        $('#modalLikes').text(currentWish.likes);
+        
+        // Save to database
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'wish_interaction',
+            wish_id: currentWish.id,
+            action: isLiked ? 'unlike' : 'like',
+            nonce: happybirthday_ajax.nonce
+        }).done(function(response) {
+            if (response.success) {
+                // Update all counters with server data
+                currentWish.likes = response.data.likes;
+                currentWish.blessings = response.data.blessings;
+                currentWish.views = response.data.views;
+                
+                $('#modalLikes').text(currentWish.likes);
+                $('#modalBlessings').text(currentWish.blessings);
+                $('#modalViews').text(currentWish.views);
+                
+                // Update wall stats
+                updateWallStatsFromServer();
+            }
+        });
+        
+        // Track interaction in analytics
+        trackWishInteraction(isLiked ? 'unlike' : 'like', currentWish);
+    });
+    
+    // Bless wish function
+    $('#blessBtn').on('click', function() {
+        if (!currentWish) return;
+        
+        const $btn = $(this);
+        const isBlessed = $btn.hasClass('blessed');
+        
+        if (isBlessed) {
+            // Remove blessing
+            currentWish.blessings = Math.max(0, (currentWish.blessings || 0) - 1);
+            currentWish.blessed = false;
+            $btn.removeClass('blessed');
+            $btn.find('span:last').text('Bless');
+            
+            if (currentStar) {
+                currentStar.removeClass('blessed');
+            }
+        } else {
+            // Bless
+            currentWish.blessings = (currentWish.blessings || 0) + 1;
+            currentWish.blessed = true;
+            $btn.addClass('blessed');
+            $btn.find('span:last').text('Blessed');
+            
+            if (currentStar) {
+                currentStar.addClass('blessed');
+            }
+            
+            // Create blessing particles
+            createBlessingParticles();
+            playBlessSound();
+        }
+        
+        // Update display
+        $('#modalBlessings').text(currentWish.blessings);
+        
+        // Save to database
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'wish_interaction',
+            wish_id: currentWish.id,
+            action: isBlessed ? 'unbless' : 'bless',
+            nonce: happybirthday_ajax.nonce
+        }).done(function(response) {
+            if (response.success) {
+                // Update all counters with server data
+                currentWish.likes = response.data.likes;
+                currentWish.blessings = response.data.blessings;
+                currentWish.views = response.data.views;
+                
+                $('#modalLikes').text(currentWish.likes);
+                $('#modalBlessings').text(currentWish.blessings);
+                $('#modalViews').text(currentWish.views);
+                
+                // Update wall stats
+                updateWallStatsFromServer();
+            }
+        });
+        
+        // Track interaction in analytics
+        trackWishInteraction(isBlessed ? 'unbless' : 'bless', currentWish);
+    });
+    
+    // Create heart particles for like
+    function createHeartParticles() {
+        const hearts = ['💖', '💕', '💗', '💓', '💝'];
+        
+        for (let i = 0; i < 8; i++) {
+            setTimeout(() => {
+                const heart = hearts[Math.floor(Math.random() * hearts.length)];
+                const $heart = $(`<div class="heart-particle">${heart}</div>`);
+                
+                $heart.css({
+                    position: 'fixed',
+                    left: '50%',
+                    top: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    fontSize: '20px',
+                    pointerEvents: 'none',
+                    zIndex: 10000,
+                    animation: `heartExplode${i} 2s ease-out forwards`
+                });
+                
+                $('body').append($heart);
+                
+                setTimeout(() => $heart.remove(), 2000);
+            }, i * 50);
+        }
+    }
+    
+    // Create blessing particles
+    function createBlessingParticles() {
+        const blessings = ['🙏', '✨', '🌟', '💫', '⭐'];
+        
+        for (let i = 0; i < 12; i++) {
+            setTimeout(() => {
+                const blessing = blessings[Math.floor(Math.random() * blessings.length)];
+                const $blessing = $(`<div class="blessing-particle">${blessing}</div>`);
+                
+                $blessing.css({
+                    position: 'fixed',
+                    left: Math.random() * window.innerWidth + 'px',
+                    top: window.innerHeight + 'px',
+                    fontSize: '16px',
+                    pointerEvents: 'none',
+                    zIndex: 10000,
+                    animation: 'blessingRise 3s ease-out forwards'
+                });
+                
+                $('body').append($blessing);
+                
+                setTimeout(() => $blessing.remove(), 3000);
+            }, i * 100);
+        }
+    }
+    
+    // Create divine light effect
+    function createDivineLight() {
+        const $light = $('#divineLight');
+        $light.css({
+            '--x': Math.random() * 100 + '%',
+            '--y': Math.random() * 100 + '%'
+        });
+    }
+    
+    // Track wish interactions
+    function trackWishInteraction(action, wish) {
+        trackEvent('wish_interaction', {
+            action: action,
+            wish_id: wish.id || 'unknown',
+            wish_text_length: wish.wish ? wish.wish.length : 0,
+            has_name: !!wish.name,
+            timestamp: new Date().toISOString()
+        });
+    }
+    
+    // Save wish interaction to localStorage
+    function saveWishInteraction(wish) {
+        const interactions = JSON.parse(localStorage.getItem('wish_interactions') || '{}');
+        interactions[wish.id || wish.wish] = {
+            liked: wish.liked,
+            blessed: wish.blessed,
+            likes: wish.likes,
+            blessings: wish.blessings
+        };
+        localStorage.setItem('wish_interactions', JSON.stringify(interactions));
+    }
+    
+    // Load wish interactions from localStorage
+    function loadWishInteractions() {
+        return JSON.parse(localStorage.getItem('wish_interactions') || '{}');
+    }
+    
+    // Sound effects (using Web Audio API)
+    function playModalSound() {
+        playTone(440, 0.1, 0.1); // A note
+    }
+    
+    function playLikeSound() {
+        playTone(523, 0.1, 0.15); // C note
+        setTimeout(() => playTone(659, 0.1, 0.15), 100); // E note
+    }
+    
+    function playBlessSound() {
+        playTone(523, 0.1, 0.2); // C note
+        setTimeout(() => playTone(659, 0.1, 0.2), 100); // E note
+        setTimeout(() => playTone(784, 0.1, 0.2), 200); // G note
+    }
+    
+    function playTone(frequency, duration, volume = 0.1) {
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        } catch (e) {
+            // Fallback for browsers that don't support Web Audio API
+            console.log('Audio not supported');
+        }
+    }
+    
+    // Add dynamic CSS for particle animations
+    const particleStyles = `
+        @keyframes heartExplode0 { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-30px, -80px) scale(1) rotate(360deg); opacity: 0; } }
+        @keyframes heartExplode1 { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(30px, -70px) scale(1) rotate(-360deg); opacity: 0; } }
+        @keyframes heartExplode2 { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-60px, -40px) scale(1) rotate(180deg); opacity: 0; } }
+        @keyframes heartExplode3 { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(60px, -50px) scale(1) rotate(-180deg); opacity: 0; } }
+        @keyframes heartExplode4 { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-80px, -20px) scale(1) rotate(90deg); opacity: 0; } }
+        @keyframes heartExplode5 { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(80px, -30px) scale(1) rotate(-90deg); opacity: 0; } }
+        @keyframes heartExplode6 { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-40px, -90px) scale(1) rotate(270deg); opacity: 0; } }
+        @keyframes heartExplode7 { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(40px, -85px) scale(1) rotate(-270deg); opacity: 0; } }
+        
+        @keyframes starTrailFade {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.3) translateY(-20px); }
+        }
+    `;
+    
+    $('<style>').text(particleStyles).appendTo('head');
+    
+    // Initialize wish interactions on load
+    const savedInteractions = loadWishInteractions();
+    
+    // ================================
+    // Celebrity Birthday Functions
+    // ================================
+    
+    let currentCelebrity = null;
+    let celebrityInteractions = {};
+    
+    // Load today's celebrities
+    function loadTodayCelebrities() {
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'get_today_celebrities',
+            nonce: happybirthday_ajax.nonce
+        }).done(function(response) {
+            if (response.success) {
+                renderCelebrities(response.data);
+            } else {
+                $('#celebrityLoading').html('<div class="text-center text-muted">No birthday stars today</div>');
+            }
+        }).fail(function() {
+            $('#celebrityLoading').html('<div class="text-center text-muted">Failed to load celebrities</div>');
+        });
+    }
+    
+    // Render celebrities as floating cards
+    function renderCelebrities(celebrities) {
+        const $constellation = $('#celebrityConstellation');
+        $('#celebrityLoading').hide();
+        
+        if (celebrities.length === 0) {
+            $constellation.html('<div class="absolute inset-0 flex items-center justify-center text-muted">No birthday stars today ✨</div>');
+            return;
+        }
+        
+        // Create celebrity cards
+        celebrities.forEach((celebrity, index) => {
+            setTimeout(() => {
+                createCelebrityCard(celebrity, index);
+            }, index * 300);
+        });
+        
+        // Update stats
+        updateCelebrityStats(celebrities);
+    }
+    
+    // Create a celebrity card
+    function createCelebrityCard(celebrity, index) {
+        const $constellation = $('#celebrityConstellation');
+        if (!$constellation.length) return;
+        
+        const constellationWidth = $constellation.width() || 800;
+        const constellationHeight = $constellation.height() || 600;
+        
+        // Random position avoiding edges
+        const x = 80 + Math.random() * (constellationWidth - 160);
+        const y = 80 + Math.random() * (constellationHeight - 160);
+        
+        // Random animation properties
+        const floatDuration = 8 + Math.random() * 8;
+        const floatDelay = Math.random() * 3;
+        
+        // Create avatar emoji based on profession
+        const avatarEmojis = {
+            '演员': '🎭', '歌手': '🎤', '音乐家': '🎵', '画家': '🎨', '作家': '📚',
+            '科学家': '🔬', '物理学家': '⚛️', '政治家': '🏛️', '企业家': '💼',
+            '时装设计师': '👗', '慈善家': '❤️', '动画师': '🎬', '民权领袖': '✊',
+            '剧作家': '📝', '诗人': '📜'
+        };
+        const avatar = avatarEmojis[celebrity.profession] || '⭐';
+        
+        const $card = $(`
+            <div class="celebrity-card ${celebrity.is_featured ? 'featured' : ''}" data-celebrity-index="${index}">
+                <div class="celebrity-content">
+                    <div class="celebrity-avatar">
+                        ${celebrity.avatar_url ? `<img src="${celebrity.avatar_url}" alt="${celebrity.name}">` : avatar}
+                    </div>
+                    <div class="celebrity-name">${celebrity.name}</div>
+                    <div class="celebrity-profession">${celebrity.profession}</div>
+                    <div class="celebrity-age">
+                        <span>${celebrity.zodiac_emoji}</span>
+                        <span>${celebrity.is_alive ? celebrity.age + '岁' : celebrity.birth_year + '-' + (celebrity.death_year || '')}</span>
+                    </div>
+                </div>
+            </div>
+        `);
+        
+        // Set CSS custom properties for animations
+        $card.css({
+            '--float-duration': floatDuration + 's',
+            '--float-delay': floatDelay + 's',
+            left: x + 'px',
+            top: y + 'px'
+        });
+        
+        // Store celebrity data
+        $card.data('celebrity', celebrity);
+        
+        // Add click handler
+        $card.on('click', function() {
+            openCelebrityDetail(celebrity, $(this));
+        });
+        
+        // Add hover effects
+        $card.on('mouseenter', function() {
+            createCelebrityTrail($(this));
+            playSound('hover');
+        });
+        
+        // Animate card appearance
+        $card.css({
+            opacity: 0,
+            transform: 'scale(0)'
+        });
+        
+        $constellation.append($card);
+        
+        // Animate in
+        setTimeout(() => {
+            $card.animate({
+                opacity: 1
+            }, 1000).css({
+                transform: 'scale(1)',
+                transition: 'transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+            });
+        }, 100);
+    }
+    
+    // Create celebrity trail effect
+    function createCelebrityTrail($card) {
+        if (!$card || !$card.length) return;
+        
+        const cardPosition = $card.position();
+        if (!cardPosition) return;
+        
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => {
+                const $trail = $('<div class="celebrity-trail">✨</div>');
+                $trail.css({
+                    position: 'absolute',
+                    left: cardPosition.left + $card.width()/2 + Math.random() * 30 - 15 + 'px',
+                    top: cardPosition.top + $card.height()/2 + Math.random() * 30 - 15 + 'px',
+                    fontSize: '16px',
+                    pointerEvents: 'none',
+                    zIndex: 5,
+                    color: '#FFD700',
+                    animation: 'starTrailFade 2s ease-out forwards'
+                });
+                
+                const $constellation = $('#celebrityConstellation');
+                if ($constellation.length) {
+                    $constellation.append($trail);
+                }
+                
+                setTimeout(() => $trail.remove(), 2000);
+            }, i * 150);
+        }
+    }
+    
+    // Open celebrity detail modal
+    function openCelebrityDetail(celebrity, $card) {
+        currentCelebrity = celebrity;
+        
+        // Populate modal content
+        $('#modalCelebrityName').text(celebrity.name);
+        $('#modalCelebrityProfession').text(celebrity.profession);
+        $('#modalCelebrityAge').text(celebrity.age);
+        $('#modalCelebrityNationality').text(celebrity.nationality);
+        $('#modalCelebrityBirthYear').text(celebrity.birth_year);
+        $('#modalCelebrityZodiac').text(celebrity.zodiac_emoji);
+        $('#modalCelebrityDescription').text(celebrity.description);
+        $('#modalCelebrityAchievements').text(celebrity.achievements);
+        $('#modalCelebrityBlessings').text(celebrity.blessing_count);
+        
+        // Set avatar
+        const avatarEmojis = {
+            '演员': '🎭', '歌手': '🎤', '音乐家': '🎵', '画家': '🎨', '作家': '📚',
+            '科学家': '🔬', '物理学家': '⚛️', '政治家': '🏛️', '企业家': '💼',
+            '时装设计师': '👗', '慈善家': '❤️', '动画师': '🎬', '民权领袖': '✊',
+            '剧作家': '📝', '诗人': '📜'
+        };
+        const avatar = avatarEmojis[celebrity.profession] || '🌟';
+        $('#modalCelebrityAvatar').html(celebrity.avatar_url ? 
+            `<img src="${celebrity.avatar_url}" alt="${celebrity.name}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;">` : 
+            avatar
+        );
+        
+        // Check if already blessed today
+        const today = new Date().toDateString();
+        const blessKey = `celebrity_${celebrity.id}_${today}`;
+        const hasBlessed = localStorage.getItem(blessKey) === 'true';
+        
+        const $blessBtn = $('#celebrityBlessBtn');
+        if (hasBlessed) {
+            $blessBtn.addClass('blessed').find('span:last').text('已送出祝福 ✨');
+        } else {
+            $blessBtn.removeClass('blessed').find('span:last').text('送出生日祝福');
+        }
+        
+        // Show modal
+        $('#celebrityDetailModal').fadeIn(300);
+        $('#celebrityModalBackdrop').removeClass('hidden');
+        $('body').css('overflow', 'hidden');
+        
+        // Add sparkle effect to the clicked card
+        if ($card) {
+            createCelebritySparkles($card);
+        }
+        
+        // Track analytics
+        trackEvent('celebrity_view', {
+            celebrity_id: celebrity.id,
+            celebrity_name: celebrity.name
+        });
+        
+        // Play sound
+        playSound('open');
+    }
+    
+    // Close celebrity detail modal
+    function closeCelebrityDetail() {
+        $('#celebrityDetailModal').fadeOut(300);
+        $('#celebrityModalBackdrop').addClass('hidden');
+        $('body').css('overflow', 'auto');
+        currentCelebrity = null;
+    }
+    
+    // Create sparkle effect for celebrity card
+    function createCelebritySparkles($card) {
+        const cardOffset = $card.offset();
+        const sparkles = ['✨', '🌟', '💫', '⭐'];
+        
+        for (let i = 0; i < 8; i++) {
+            setTimeout(() => {
+                const $sparkle = $('<div class="celebrity-sparkle"></div>');
+                const sparkle = sparkles[Math.floor(Math.random() * sparkles.length)];
+                
+                $sparkle.css({
+                    position: 'fixed',
+                    left: cardOffset.left + $card.width()/2 + 'px',
+                    top: cardOffset.top + $card.height()/2 + 'px',
+                    fontSize: '20px',
+                    pointerEvents: 'none',
+                    zIndex: 1000,
+                    animation: `sparkleFloat 2s ease-out forwards`,
+                    transform: `translate(-50%, -50%) rotate(${Math.random() * 360}deg)`
+                }).text(sparkle);
+                
+                $('body').append($sparkle);
+                
+                setTimeout(() => $sparkle.remove(), 2000);
+            }, i * 100);
+        }
+    }
+    
+    // Handle celebrity blessing
+    $('#celebrityBlessBtn').on('click', function() {
+        if (!currentCelebrity) return;
+        
+        const $btn = $(this);
+        const hasBlessed = $btn.hasClass('blessed');
+        
+        if (hasBlessed) {
+            return; // Already blessed
+        }
+        
+        // Send blessing to server
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'bless_celebrity',
+            celebrity_id: currentCelebrity.id,
+            nonce: happybirthday_ajax.nonce
+        }).done(function(response) {
+            if (response.success) {
+                // Update UI
+                $btn.addClass('blessed').find('span:last').text('已送出祝福 ✨');
+                $('#modalCelebrityBlessings').text(response.data.blessing_count);
+                
+                // Save to localStorage
+                const today = new Date().toDateString();
+                const blessKey = `celebrity_${currentCelebrity.id}_${today}`;
+                localStorage.setItem(blessKey, 'true');
+                
+                // Create blessing particles
+                createBlessingParticles();
+                
+                // Play success sound
+                playSound('success');
+                
+                // Update stats
+                updateCelebrityStatsFromServer();
+                
+                // Track analytics
+                trackEvent('celebrity_blessing', {
+                    celebrity_id: currentCelebrity.id,
+                    celebrity_name: currentCelebrity.name
+                });
+            } else {
+                alert(response.data || 'Already blessed today');
+            }
+        }).fail(function() {
+            alert('Failed to send blessing');
+        });
+    });
+    
+    // Create blessing particles
+    function createBlessingParticles() {
+        const particles = ['🙏', '✨', '💫', '🌟', '💖'];
+        const $btn = $('#celebrityBlessBtn');
+        const btnOffset = $btn.offset();
+        
+        for (let i = 0; i < 12; i++) {
+            setTimeout(() => {
+                const $particle = $('<div class="blessing-particle"></div>');
+                const particle = particles[Math.floor(Math.random() * particles.length)];
+                
+                $particle.css({
+                    position: 'fixed',
+                    left: btnOffset.left + $btn.width()/2 + 'px',
+                    top: btnOffset.top + $btn.height()/2 + 'px',
+                    fontSize: '24px',
+                    pointerEvents: 'none',
+                    zIndex: 1001,
+                    transform: `translate(-50%, -50%) rotate(${Math.random() * 360}deg)`
+                }).text(particle);
+                
+                $('body').append($particle);
+                
+                setTimeout(() => $particle.remove(), 2000);
+            }, i * 80);
+        }
+    }
+    
+    // Update celebrity statistics
+    function updateCelebrityStats(celebrities) {
+        const totalCelebrities = celebrities.length;
+        const totalBlessings = celebrities.reduce((sum, celebrity) => sum + (celebrity.blessing_count || 0), 0);
+        
+        $('#totalCelebrities').text(totalCelebrities);
+        $('#totalCelebrityBlessings').text(totalBlessings);
+    }
+    
+    // Update celebrity stats from server
+    function updateCelebrityStatsFromServer() {
+        $.post(happybirthday_ajax.ajax_url, {
+            action: 'get_today_celebrities',
+            nonce: happybirthday_ajax.nonce
+        }).done(function(response) {
+            if (response.success) {
+                updateCelebrityStats(response.data);
+            }
+        });
+    }
+    
+    // Initialize celebrity functionality
+    function initializeCelebrityFeatures() {
+        loadTodayCelebrities();
+    }
+    
+    // Safe wrappers to avoid ReferenceError by mapping to existing init functions
+    if (typeof window.initializeParticles !== 'function') {
+        window.initializeParticles = function() {
+            if (typeof initParticleSystem === 'function') {
+                try { initParticleSystem(); } catch (e) {}
+            }
+        };
+    }
+    if (typeof window.initializeParallax !== 'function') {
+        window.initializeParallax = function() {
+            if (typeof initParallaxEffects === 'function') {
+                try { initParallaxEffects(); } catch (e) {}
+            }
+        };
+    }
+    if (typeof window.initializeAdvancedInteractions !== 'function') {
+        window.initializeAdvancedInteractions = function() {
+            if (typeof initAdvancedInteractions === 'function') {
+                try { initAdvancedInteractions(); } catch (e) {}
+            }
+        };
+    }
+    if (typeof window.initializeSloganTracking !== 'function') {
+        window.initializeSloganTracking = function() {
+            // No-op if a specific tracker is not defined; keep compatible
+            if (typeof startSloganTracking === 'function') {
+                try { startSloganTracking(); } catch (e) {}
+            }
+        };
+    }
+    if (typeof window.initializeSound !== 'function') {
+        window.initializeSound = function() {
+            // Try to warm up audio context by playing a very short, silent tone
+            try {
+                if (typeof playTone === 'function') {
+                    playTone(440, 0.05, 0.0001);
+                }
+            } catch (e) {}
+        };
+    }
+    
+    // Initialize everything when document is ready
+    $(document).ready(function() {
+        initializeParticles();
+        initializeParallax();
+        initializeAdvancedInteractions();
+        initializeSloganTracking();
+        // loadWishes(); // replaced by unified sky
+        // initializeCelebrityFeatures(); // replaced by unified sky
+        loadUnifiedSky();
+        
+        // Initialize sound
+        initializeSound();
+    });
+    
+    // Expose functions globally
+    window.trackEvent = trackEvent;
+    window.createConfetti = createConfetti;
+    window.initParticleSystem = initParticleSystem;
+    window.initParallaxEffects = initParallaxEffects;
+    window.initAdvancedInteractions = initAdvancedInteractions;
+    window.openWishDetail = openWishDetail;
+    window.closeWishDetail = closeWishDetail;
+    window.openCelebrityDetail = openCelebrityDetail;
+    window.closeCelebrityDetail = closeCelebrityDetail;
+});

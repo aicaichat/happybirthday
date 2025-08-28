@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>HappyBirthday.art — Make a Wish</title>
+  <meta name="description" content="Make your birthday wish and join the global blessing wall. HappyBirthday.art">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+      --bg:#08080a; --ink:#ffffff; --muted:rgba(255,255,255,.78);
+      --gold:#f4d37b; --gold2:#e9b84b; --gold3:#b48325;
+      --accent:#f4d37b; /* theme token (changes) */
+    }
+    /* THEME SKINS (toggle via data-theme on <html>) */
+    html[data-theme="gold"]  { --accent:#f4d37b; --bg:#08080a; }
+    html[data-theme="dream"] { --accent:#ffa9e7; --bg:#0b0810; }
+    html[data-theme="party"] { --accent:#7bdff2; --bg:#070a0c; }
+    html[data-theme="pet"]   { --accent:#ffd29e; --bg:#0a0a0a; }
+
+    html,body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;}
+    .h1{font-family:"Playfair Display",serif;letter-spacing:.2px;}
+    /* Gold text gradient */
+    .gold {
+      background: linear-gradient(180deg,#fffef2 0%, var(--accent) 40%, #ae7b2a 82%, #6a4a16 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      text-shadow:0 8px 36px rgba(244,211,123,.35);
+    }
+    /* Subtle film grain */
+    .grain:before{
+      content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 100 100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 .10 .18 .12 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+      mix-blend-mode:soft-light;
+      animation:grain 9s steps(10) infinite;
+    }
+    @keyframes grain { 0%{transform:translate(0,0)} 100%{transform:translate(-5%,3%)} }
+
+    /* Parallax golden halo */
+    .halo{
+      position:absolute;inset:-10%; pointer-events:none; z-index:0;
+      background:radial-gradient(35% 35% at 50% 42%, rgba(244,211,123,.22) 0%, rgba(244,211,123,0) 65%);
+      filter:blur(6px);
+      transform:translateZ(0);
+      animation:halo 12s ease-in-out infinite;
+    }
+    @keyframes halo { 0%,100%{ transform:translate3d(0,0,0) scale(1)} 50%{ transform:translate3d(0,-2%,0) scale(1.04)} }
+
+    /* Floating particles */
+    .particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+    .spark{position:absolute;width:2px;height:2px;border-radius:9999px;background:radial-gradient(circle,#fff,#fff0);
+      box-shadow:0 0 8px 2px rgba(244,211,123,.85); opacity:.85; animation:rise var(--t,14s) linear infinite}
+    @keyframes rise { from{ transform:translateY(8vh) scale(.7); opacity:.65 } to{ transform:translateY(-120vh) scale(1); opacity:0 } }
+    @media (prefers-reduced-motion:reduce){ .spark{animation:none;opacity:.3} .grain:before{animation:none} .halo{animation:none} }
+
+    /* Candle flame */
+    .flame{
+      width:120px;height:120px;border-radius:50%;
+      background:radial-gradient(ellipse at 50% 40%, rgba(255,236,196,.95) 0%, rgba(255,194,98,.75) 38%, rgba(244,177,61,.22) 64%, transparent 72%);
+      filter:blur(8px) drop-shadow(0 0 34px rgba(244,211,123,.65));
+      animation:pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
+
+    /* Glass & depth */
+    .glass{background:rgba(255,255,255,.06);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.10);box-shadow:0 24px 80px rgba(0,0,0,.45);}
+    .card{-webkit-mask-image: radial-gradient(200% 80% at 50% 0, black 55%, transparent 66%);mask-image: radial-gradient(200% 80% at 50% 0, black 55%, transparent 66%);}
+    .btn-main{
+      background:var(--accent); color:#111; font-weight:700;
+      box-shadow: 0 12px 40px color-mix(in oklab, var(--accent) 40%, #000 60%);
+      transition: transform .15s ease, filter .2s ease, box-shadow .2s ease;
+    }
+    .btn-main:hover{ filter:brightness(1.08); transform: translateY(-1px) }
+    .btn-main:active{ transform: translateY(1px) }
+    .btn-ghost{ border:1px solid rgba(255,255,255,.24) }
+    .btn-ghost:hover{ border-color:rgba(255,255,255,.45) }
+
+    /* Confetti */
+    .confetti{position:fixed;inset:0;pointer-events:none;display:none}
+    .confetti.on{display:block}
+    .confetti span{position:absolute;width:8px;height:14px;border-radius:2px;opacity:.95;animation:fall 1100ms ease-in forwards}
+    @keyframes fall { to{ transform: translateY(100vh) rotate(540deg); opacity:.35 } }
+
+    /* Date ribbon */
+    .ribbon{
+      position:relative; display:inline-flex; align-items:center; gap:.6rem;
+      padding:.45rem .8rem; border-radius:9999px;
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(8px);
+    }
+    .dot{ width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 12px color-mix(in oklab, var(--accent) 60%, #000 40%); }
+
+    /* Live Wall */
+    .wall-rail{
+      display:flex; gap:14px; white-space:nowrap; will-change:transform;
+      animation:marquee 28s linear infinite;
+    }
+    .wall-card{
+      display:inline-flex; flex-direction:column; justify-content:center;
+      min-width:280px; max-width:320px;
+      padding:14px 16px; border-radius:16px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(8px);
+      box-shadow:0 18px 60px rgba(0,0,0,.35);
+    }
+    .wall-name{font-weight:700; color:var(--accent)}
+    .wall-wish{color:rgba(255,255,255,.86)}
+    @keyframes marquee{
+      from{ transform:translateX(0) }
+      to{ transform:translateX(-50%) }
+    }
+    @media (prefers-reduced-motion:reduce){ .wall-rail{animation:none} }
+
+    /* Small toast */
+    .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60}
+  </style>
+</head>
+<body class="grain">
+  <!-- THEME SWITCH (A/B) -->
+  <div class="fixed right-4 top-4 z-50 flex gap-2">
+    <button class="px-3 py-1 rounded-full text-xs bg-white/10 hover:bg-white/20 border border-white/20" onclick="setTheme('gold')">Gold</button>
+    <button class="px-3 py-1 rounded-full text-xs bg-white/10 hover:bg-white/20 border border-white/20" onclick="setTheme('dream')">Dreamy</button>
+    <button class="px-3 py-1 rounded-full text-xs bg-white/10 hover:bg-white/20 border border-white/20" onclick="setTheme('party')">Party</button>
+    <button class="px-3 py-1 rounded-full text-xs bg-white/10 hover:bg-white/20 border border-white/20" onclick="setTheme('pet')">Pet</button>
+  </div>
+
+  <!-- HERO -->
+  <section class="relative min-h-[100svh] flex items-center justify-center overflow-hidden">
+    <div class="halo" aria-hidden="true"></div>
+    <div class="particles" id="particles" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/80"></div>
+
+    <div class="relative z-10 container mx-auto px-6 text-center">
+      <div class="flame mx-auto mb-6"></div>
+
+      <!-- DATE RIBBON -->
+      <div class="mb-4">
+        <span class="ribbon text-white/90 text-xs sm:text-sm">
+          <span class="dot"></span>
+          <span id="todayLabel">Today</span>
+          <span>·</span>
+          <span id="todayDate">Aug 27</span>
+        </span>
+      </div>
+
+      <h1 class="h1 gold text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight drop-shadow-[0_10px_40px_rgba(244,211,123,.25)]">
+        Today, Thousands are Celebrating
+      </h1>
+      <p class="mt-3 text-base md:text-lg text-[color:var(--muted)]">
+        Make your wish. Join the world. <span class="text-[color:var(--accent)] font-semibold">happybirthday.art</span>
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3 justify-center">
+        <button id="openWish" class="btn-main px-6 py-3 rounded-xl">🎂 Make a Wish</button>
+        <button id="openNotify" class="btn-ghost px-6 py-3 rounded-xl">✉️ Get Launch Reminder</button>
+        <a href="#wall" class="btn-ghost px-6 py-3 rounded-xl">🌍 View Live Wish Wall</a>
+      </div>
+
+      <div class="mt-6 text-white/80">
+        Already <span id="wishCount" class="font-extrabold" style="color:var(--accent)">123,456</span> wishes made here 🌍
+      </div>
+
+      <div class="mt-8 text-white/60 text-sm">Scroll ↓ See how it works</div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="relative py-20">
+    <div class="container mx-auto px-6">
+      <div class="grid md:grid-cols-3 gap-6 card">
+        <div class="glass rounded-2xl p-6 group hover:shadow-[0_20px_120px_rgba(244,211,123,.18)] transition">
+          <div class="text-2xl font-bold mb-2 gold">1 · Type</div>
+          <p class="text-white/80">Enter your name, birthday, and your wish. A candle will be lit for you.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 group hover:shadow-[0_20px_120px_rgba(244,211,123,.18)] transition">
+          <div class="text-2xl font-bold mb-2 gold">2 · Join</div>
+          <p class="text-white/80">Your wish rises to the global wall. See others born on the same day.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 group hover:shadow-[0_20px_120px_rgba(244,211,123,.18)] transition">
+          <div class="text-2xl font-bold mb-2 gold">3 · Keep</div>
+          <p class="text-white/80">We keep your wish as a yearly ritual. Come back next birthday and renew.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE WISH WALL -->
+  <section id="wall" class="relative pb-24 pt-2 overflow-hidden">
+    <div class="container mx-auto px-6">
+      <div class="mb-5 flex items-center justify-between">
+        <h2 class="h1 text-3xl md:text-4xl gold">Global Wish Wall</h2>
+        <div class="text-sm text-white/70">Auto-updating · Scroll to pause</div>
+      </div>
+
+      <!-- rail wrapper (double for seamless loop) -->
+      <div class="relative glass rounded-2xl p-4 overflow-hidden">
+        <div class="wall-rail" id="wallRailA" aria-live="polite"></div>
+        <div class="wall-rail absolute left-full top-4" id="wallRailB" aria-hidden="true"></div>
+      </div>
+
+      <div class="mt-4 text-center text-white/70 text-sm">
+        Don’t see your wish yet? <button class="underline decoration-dotted hover:text-white" onclick="document.getElementById('openWish').click()">Make a Wish</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WISH MODAL -->
+  <div id="wishModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
+    <div class="absolute inset-0 bg-black/70" onclick="closeWish()"></div>
+    <div class="relative max-w-lg mx-auto mt-20 glass rounded-2xl p-6">
+      <div class="flex items-center justify-between">
+        <h3 id="wishTitle" class="gold text-2xl font-extrabold">Make a Wish ✨</h3>
+        <button class="text-white/70 hover:text-white" onclick="closeWish()" aria-label="Close">✕</button>
+      </div>
+      <form id="wishForm" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-sm text-white/70 mb-1">Name (optional)</label>
+          <input class="w-full rounded-xl px-4 py-3 bg-white/5 border border-white/15 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/30" name="name" placeholder="Your name" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm text-white/70 mb-1">Birthday (MM-DD)</label>
+            <input class="w-full rounded-xl px-4 py-3 bg-white/5 border border-white/15 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/30" name="birthday" placeholder="08-27" />
+          </div>
+          <div>
+            <label class="block text-sm text-white/70 mb-1">Country</label>
+            <input class="w-full rounded-xl px-4 py-3 bg-white/5 border border-white/15 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/30" name="country" placeholder="USA / Japan / Brazil…" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm text-white/70 mb-1">Your Wish</label>
+          <textarea class="w-full rounded-xl px-4 py-3 min-h-[110px] bg-white/5 border border-white/15 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/30" name="wish" placeholder="Type your birthday wish…"></textarea>
+        </div>
+        <button class="w-full py-3 rounded-xl btn-main">Send to the Global Wall</button>
+        <p class="text-center text-xs text-white/60 mt-1">By submitting, you agree we store your wish to show it back to you later.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFY MODAL -->
+  <div id="notifyModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="notifyTitle">
+    <div class="absolute inset-0 bg-black/70" onclick="closeNotify()"></div>
+    <div class="relative max-w-md mx-auto mt-24 glass rounded-2xl p-6">
+      <div class="flex items-center justify-between">
+        <h3 id="notifyTitle" class="gold text-2xl font-extrabold">Get Launch Reminder</h3>
+        <button class="text-white/70 hover:text-white" onclick="closeNotify()" aria-label="Close">✕</button>
+      </div>
+      <form id="notifyForm" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-sm text-white/70 mb-1">Email</label>
+          <input class="w-full rounded-xl px-4 py-3 bg-white/5 border border-white/15 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/30" name="email" type="email" placeholder="you@email.com" required />
+        </div>
+        <button class="w-full py-3 rounded-xl btn-main">Notify Me</button>
+        <p class="text-center text-xs text-white/60 mt-1">We’ll email you when the full experience is live.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="py-14 text-center text-white/60">
+    <div class="text-white/85"><span class="gold font-extrabold">happybirthday.art</span></div>
+    <div class="mt-2 text-sm">A Birthday is not just a party — it’s a wish reset ✨</div>
+  </footer>
+
+  <!-- Confetti -->
+  <div id="confetti" class="confetti"></div>
+
+  <div id="toast" class="toast hidden">
+    <div class="glass px-4 py-2 rounded-xl text-white/90">Your wish has been received 🌍✨</div>
+  </div>
+
+  <script>
+    // Theme load/save
+    const setTheme = t => { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('hb_theme', t); };
+    (function(){ const t=localStorage.getItem('hb_theme')||'gold'; setTheme(t) })();
+
+    // Date ribbon
+    const d = new Date();
+    const fmt = new Intl.DateTimeFormat(navigator.language || 'en-US', { month:'short', day:'numeric' }).format(d);
+    document.getElementById('todayDate').textContent = fmt;
+
+    // Particles
+    const particles = document.getElementById('particles');
+    for(let i=0;i<80;i++){
+      const s = document.createElement('span');
+      s.className='spark';
+      s.style.left = Math.random()*100+'%';
+      s.style.animationDelay = (Math.random()*-14)+'s';
+      s.style.setProperty('--t', (10+Math.random()*12)+'s');
+      particles.appendChild(s);
+    }
+
+    // Fake growing counter
+    const countEl = document.getElementById('wishCount');
+    let base = 123456 + Math.floor((Date.now()/1000)%500);
+    setInterval(()=>{ base += Math.random()<.55 ? 1 : 0; countEl.textContent = base.toLocaleString() }, 1100);
+
+    // Modals
+    const wishModal = document.getElementById('wishModal');
+    const notifyModal = document.getElementById('notifyModal');
+    document.getElementById('openWish').onclick = ()=> wishModal.classList.remove('hidden');
+    document.getElementById('openNotify').onclick = ()=> notifyModal.classList.remove('hidden');
+    const closeWish = ()=> wishModal.classList.add('hidden');
+    const closeNotify = ()=> notifyModal.classList.add('hidden');
+    window.closeWish = closeWish; window.closeNotify = closeNotify;
+
+    // Confetti burst
+    function burstConfetti(){
+      const c = document.getElementById('confetti'); c.classList.add('on'); c.innerHTML='';
+      const theme = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f4d37b';
+      const colors=[theme,'#FF8BA7','#7BDFF2','#B28DFF','#79F2C0','#F6B26B'];
+      for(let i=0;i<140;i++){
+        const piece=document.createElement('span');
+        piece.style.left = Math.random()*100+'%';
+        piece.style.top = '-6vh';
+        piece.style.background = colors[i%colors.length];
+        piece.style.transform = `translateY(0) rotate(${Math.random()*180}deg)`;
+        piece.style.animationDelay = Math.random()*300+'ms';
+        c.appendChild(piece);
+      }
+      setTimeout(()=>c.classList.remove('on'), 1400);
+    }
+
+    // Toast
+    const toast = (msg)=>{
+      const t = document.getElementById('toast');
+      t.querySelector('div').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(()=>t.classList.add('hidden'), 2200);
+    };
+
+    // ---- Live Wish Wall ----
+    const seedWishes = [
+      {name:"Ava", country:"USA", birthday:"08-27", wish:"Health for my family and a new job."},
+      {name:"Lucas", country:"Brazil", birthday:"08-27", wish:"Travel the world with my best friend."},
+      {name:"Yuki", country:"Japan", birthday:"08-27", wish:"Pass my exams and find my courage."},
+      {name:"Maya", country:"India", birthday:"08-27", wish:"Build a small library for kids in my town."},
+      {name:"Noah", country:"Canada", birthday:"08-27", wish:"Start my own game studio this year."},
+      {name:"Sofia", country:"Spain", birthday:"08-27", wish:"More kindness. For me, for everyone."}
+    ];
+
+    const readWishes = ()=>{
+      const local = JSON.parse(localStorage.getItem('hb_wishes')||'[]');
+      // newest first
+      const all = [...local.slice(-30).reverse()];
+      return all.length ? all : seedWishes;
+    };
+
+    const wallRailA = document.getElementById('wallRailA');
+    const wallRailB = document.getElementById('wallRailB');
+
+    function cardEl(w){
+      const name = (w.name && w.name.trim()) ? w.name.trim() : "Anonymous";
+      const country = (w.country && w.country.trim()) ? w.country.trim() : "Somewhere";
+      const wish = (w.wish && w.wish.trim()) ? w.wish.trim() : "Wishing for a brighter year.";
+      const birthday = w.birthday || "";
+      const wrap = document.createElement('div');
+      wrap.className = 'wall-card';
+      wrap.innerHTML = `
+        <div class="text-sm text-white/60">${country}${birthday?` · ${birthday}`:''}</div>
+        <div class="mt-1 wall-name">${name}</div>
+        <div class="mt-2 wall-wish text-sm leading-snug">“${wish.replace(/"/g,'&quot;')}”</div>
+      `;
+      return wrap;
+    }
+
+    function renderWall(){
+      const list = readWishes();
+      wallRailA.innerHTML = '';
+      wallRailB.innerHTML = '';
+      // Duplicate content for seamless loop
+      const make = target => {
+        list.forEach(w => target.appendChild(cardEl(w)));
+        // spacer between repeats
+        const spacer = document.createElement('div'); spacer.style.minWidth = '14px'; target.appendChild(spacer);
+        list.forEach(w => target.appendChild(cardEl(w)));
+      };
+      make(wallRailA);
+      make(wallRailB);
+    }
+
+    // Pause on hover/scroll
+    const wallSection = document.getElementById('wall');
+    wallSection.addEventListener('mouseenter', ()=>{ wallRailA.style.animationPlayState='paused'; wallRailB.style.animationPlayState='paused'; });
+    wallSection.addEventListener('mouseleave', ()=>{ wallRailA.style.animationPlayState='running'; wallRailB.style.animationPlayState='running'; });
+
+    // Initial render
+    renderWall();
+
+    // Forms (MVP: localStorage; TODO: wire to your API)
+    document.getElementById('wishForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      payload.timestamp = new Date().toISOString();
+
+      const all = JSON.parse(localStorage.getItem('hb_wishes')||'[]');
+      all.push(payload); localStorage.setItem('hb_wishes', JSON.stringify(all));
+
+      // Update Wall immediately
+      renderWall();
+
+      // TODO: await fetch('/api/wish', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+
+      e.target.reset(); closeWish(); burstConfetti(); toast('Your wish has been received 🌍✨');
+    });
+
+    document.getElementById('notifyForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+
+      const all = JSON.parse(localStorage.getItem('hb_emails')||'[]');
+      all.push(payload); localStorage.setItem('hb_emails', JSON.stringify(all));
+
+      // TODO: await fetch('/api/notify', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+
+      e.target.reset(); closeNotify(); toast('Thanks! We’ll notify you at launch 🎉');
+    });
+  </script>
+
+  <!-- Confetti container -->
+  <div id="confetti" class="confetti"></div>
+</body>
+</html>

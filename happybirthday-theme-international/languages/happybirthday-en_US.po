@@ -1,0 +1,112 @@
+# HappyBirthday Theme English Translation
+# Copyright (C) 2024 HappyBirthday Theme
+# This file is distributed under the same license as the HappyBirthday Theme package.
+msgid ""
+msgstr ""
+"Project-Id-Version: HappyBirthday Theme 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-08-28 12:00+0000\n"
+"PO-Revision-Date: 2024-08-28 12:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: English\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: functions.php:20
+msgid "Primary Menu"
+msgstr "Primary Menu"
+
+#: index.php:52
+msgid "Live wishes happening now"
+msgstr "Live wishes happening now"
+
+#: index.php:55
+msgid "wishes made today"
+msgstr "wishes made today"
+
+#: index.php:62
+msgid "Make My Wish Come True"
+msgstr "Make My Wish Come True"
+
+#: index.php:65
+msgid "Takes 30 seconds • Join the global celebration"
+msgstr "Takes 30 seconds • Join the global celebration"
+
+#: index.php:71
+msgid "See live wishes"
+msgstr "See live wishes"
+
+#: index.php:82
+msgid "Celestial Constellation of Wishes & Stars"
+msgstr "Celestial Constellation of Wishes & Stars"
+
+#: index.php:84
+msgid "Each star represents a birthday wish or a celebrated luminary floating in the cosmic celebration"
+msgstr "Each star represents a birthday wish or a celebrated luminary floating in the cosmic celebration"
+
+#: index.php:86
+msgid "Click any star to read the wish or learn about the star, and send blessings"
+msgstr "Click any star to read the wish or learn about the star, and send blessings"
+
+#: index.php:105
+msgid "stars"
+msgstr "stars"
+
+#: index.php:110
+msgid "likes"
+msgstr "likes"
+
+#: index.php:115
+msgid "blessings"
+msgstr "blessings"
+
+#: index.php:122
+msgid "Add Your Star to the Sky"
+msgstr "Add Your Star to the Sky"
+
+#: index.php:140
+msgid "Your Name"
+msgstr "Your Name"
+
+#: index.php:145
+msgid "Your Birthday Wish"
+msgstr "Your Birthday Wish"
+
+#: index.php:150
+msgid "Submit My Wish"
+msgstr "Submit My Wish"
+
+#: index.php:155
+msgid "Close"
+msgstr "Close"
+
+#: index.php:165
+msgid "Wish Submitted Successfully!"
+msgstr "Wish Submitted Successfully!"
+
+#: index.php:167
+msgid "Your birthday wish has been added to the starry sky!"
+msgstr "Your birthday wish has been added to the starry sky!"
+
+#: index.php:170
+msgid "View My Star"
+msgstr "View My Star"
+
+#: footer.php:15
+msgid "where birthday wishes come true"
+msgstr "where birthday wishes come true"
+
+#: admin/wishes-page.php:10
+msgid "Birthday Wishes"
+msgstr "Birthday Wishes"
+
+#: admin/analytics-page.php:10
+msgid "Analytics"
+msgstr "Analytics"
+
+#: admin/celebrities-import.php:10
+msgid "Celebrity Import"
+msgstr "Celebrity Import"

@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Make Your Birthday Wish Come True | HappyBirthday.art</title>
+  <meta name="description" content="Join millions making birthday wishes that actually come true. Your wish joins a global celebration wall seen by thousands.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+      --bg: linear-gradient(135deg, #0a0a0f 0%, #1a0f2e 50%, #0f0a1a 100%);
+      --ink: #ffffff;
+      --muted: rgba(255,255,255,0.75);
+      --gold: #ffd700;
+      --gold-glow: rgba(255, 215, 0, 0.3);
+      --purple: #8b5cf6;
+      --success: #10b981;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 30px var(--gold-glow);
+    }
+
+    .magic-button {
+      background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+      color: #000;
+      font-weight: 700;
+      box-shadow: 0 8px 32px rgba(255, 215, 0, 0.4), 0 0 0 1px rgba(255, 215, 0, 0.2);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .magic-button:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 40px rgba(255, 215, 0, 0.6), 0 0 0 1px rgba(255, 215, 0, 0.4);
+    }
+
+    .magic-button:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .magic-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .magic-button:hover::before {
+      left: 100%;
+    }
+
+    .floating-candle {
+      width: 80px;
+      height: 80px;
+      background: radial-gradient(circle at 50% 40%, rgba(255,236,196,0.9) 0%, rgba(255,194,98,0.7) 40%, rgba(244,177,61,0.3) 70%, transparent 80%);
+      border-radius: 50%;
+      filter: blur(4px) drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.05); }
+    }
+
+    .wish-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .wish-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+      border-color: rgba(255, 215, 0, 0.3);
+    }
+
+    .stats-glow {
+      color: var(--gold);
+      text-shadow: 0 0 20px var(--gold-glow);
+      font-weight: 800;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-content {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    .form-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .form-input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .success-checkmark {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--success);
+      position: relative;
+      animation: checkmark-bounce 0.6s ease-in-out;
+    }
+
+    .success-checkmark::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    @keyframes checkmark-bounce {
+      0% { transform: scale(0); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: var(--gold);
+      animation: confetti-fall 3s linear forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% { 
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% { 
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #10b981;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: live-pulse 2s infinite;
+    }
+
+    @keyframes live-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+      40% { transform: translateX(-50%) translateY(-10px); }
+      60% { transform: translateX(-50%) translateY(-5px); }
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.5rem;
+        line-height: 1.1;
+      }
+      
+      .magic-button {
+        font-size: 18px;
+        padding: 16px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center justify-center px-4 overflow-hidden">
+    <!-- Background Effects -->
+    <div class="absolute inset-0">
+      <div class="absolute top-20 left-10 w-2 h-2 bg-gold rounded-full opacity-60 animate-pulse"></div>
+      <div class="absolute top-40 right-20 w-1 h-1 bg-purple rounded-full opacity-40 animate-pulse" style="animation-delay: 1s;"></div>
+      <div class="absolute bottom-40 left-20 w-3 h-3 bg-gold rounded-full opacity-30 animate-pulse" style="animation-delay: 2s;"></div>
+      <div class="absolute bottom-20 right-10 w-1 h-1 bg-purple rounded-full opacity-50 animate-pulse" style="animation-delay: 0.5s;"></div>
+    </div>
+
+    <div class="text-center z-10 max-w-4xl mx-auto">
+      <!-- Floating Candle -->
+      <div class="relative mx-auto mb-8 w-20 h-20">
+        <div class="floating-candle mx-auto"></div>
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring" style="animation-delay: 1s;"></div>
+      </div>
+
+      <!-- Main Headline -->
+      <h1 class="hero-title text-5xl md:text-7xl font-bold mb-6 leading-tight">
+        Your Birthday Wish<br>
+        <span class="text-purple">Comes True Here</span>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="text-xl md:text-2xl text-muted mb-8 max-w-2xl mx-auto leading-relaxed">
+        Join <span class="stats-glow" id="wishCount">247,892</span> people who made their birthday wishes come true on our global celebration wall
+      </p>
+
+      <!-- Social Proof -->
+      <div class="flex items-center justify-center gap-4 mb-8">
+        <div class="live-indicator">
+          <div class="live-dot"></div>
+          <span>Live wishes happening now</span>
+        </div>
+        <div class="text-sm text-muted">
+          <span id="todayWishes">127</span> wishes made today
+        </div>
+      </div>
+
+      <!-- Main CTA -->
+      <div class="space-y-4">
+        <button id="makeWishBtn" class="magic-button px-8 py-4 rounded-2xl text-xl font-bold">
+          🎂 Make My Wish Come True
+        </button>
+        <div class="text-sm text-muted">
+          ✨ Takes 30 seconds • Join the global celebration
+        </div>
+      </div>
+
+      <!-- Scroll Indicator -->
+      <div class="scroll-indicator">
+        <div class="text-muted text-sm">See live wishes ↓</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Wishes Section -->
+  <section class="py-16 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">
+          <span class="hero-title">Live Birthday Wishes</span>
+        </h2>
+        <p class="text-muted">Real wishes from real people around the world</p>
+      </div>
+
+      <!-- Wishes Grid -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12" id="wishesGrid">
+        <!-- Wishes will be populated by JavaScript -->
+      </div>
+
+      <!-- CTA in wishes section -->
+      <div class="text-center">
+        <button id="makeWishBtn2" class="magic-button px-6 py-3 rounded-xl text-lg font-bold">
+          Add Your Wish to the Wall
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wish Modal -->
+  <div id="wishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="modal-backdrop absolute inset-0" onclick="closeWishModal()"></div>
+    <div class="modal-content relative max-w-md w-full rounded-2xl p-6">
+      <div class="text-center mb-6">
+        <div class="floating-candle mx-auto mb-4" style="width: 60px; height: 60px;"></div>
+        <h3 class="hero-title text-2xl font-bold mb-2">Make Your Birthday Wish</h3>
+        <p class="text-muted text-sm">Your wish will join thousands on our global wall</p>
+      </div>
+
+      <form id="wishForm" class="space-y-4">
+        <div>
+          <input 
+            type="text" 
+            name="name" 
+            placeholder="Your name (or stay anonymous)" 
+            class="form-input w-full px-4 py-3 rounded-xl"
+          />
+        </div>
+        
+        <div>
+          <textarea 
+            name="wish" 
+            placeholder="What's your birthday wish? ✨" 
+            required
+            class="form-input w-full px-4 py-3 rounded-xl min-h-[100px] resize-none"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <input 
+            type="text" 
+            name="birthday" 
+            placeholder="MM-DD" 
+            class="form-input px-4 py-3 rounded-xl"
+          />
+          <input 
+            type="text" 
+            name="country" 
+            placeholder="Country" 
+            class="form-input px-4 py-3 rounded-xl"
+          />
+        </div>
+
+        <button type="submit" class="magic-button w-full py-3 rounded-xl text-lg font-bold">
+          🌟 Send My Wish to the World
+        </button>
+
+        <p class="text-xs text-muted text-center">
+          Your wish will be visible on our public wall. We respect your privacy.
+        </p>
+      </form>
+
+      <button 
+        onclick="closeWishModal()" 
+        class="absolute top-4 right-4 text-muted hover:text-white text-xl"
+      >
+        ×
+      </button>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="modal-backdrop absolute inset-0" onclick="closeSuccessModal()"></div>
+    <div class="modal-content relative max-w-md w-full rounded-2xl p-8 text-center">
+      <div class="success-checkmark mx-auto mb-4"></div>
+      <h3 class="hero-title text-2xl font-bold mb-2">Wish Sent! 🎉</h3>
+      <p class="text-muted mb-6">Your wish is now part of our global celebration wall. May it come true!</p>
+      <button onclick="closeSuccessModal()" class="magic-button px-6 py-2 rounded-xl">
+        See My Wish on the Wall
+      </button>
+    </div>
+  </div>
+
+  <!-- Confetti Container -->
+  <div id="confetti" class="fixed inset-0 pointer-events-none z-40"></div>
+
+  <script>
+    // Wish counter animation
+    let wishCount = 247892;
+    const wishCountEl = document.getElementById('wishCount');
+    const todayWishesEl = document.getElementById('todayWishes');
+    let todayCount = 127;
+
+    // Animate counters
+    setInterval(() => {
+      if (Math.random() > 0.7) {
+        wishCount++;
+        wishCountEl.textContent = wishCount.toLocaleString();
+      }
+      if (Math.random() > 0.85) {
+        todayCount++;
+        todayWishesEl.textContent = todayCount;
+      }
+    }, 3000);
+
+    // Sample wishes data
+    const sampleWishes = [
+      {name: "Sarah", country: "USA", birthday: "08-27", wish: "To find my soulmate and build a beautiful life together ❤️", time: "2 min ago"},
+      {name: "Anonymous", country: "Japan", birthday: "08-27", wish: "Health for my grandmother and success in my new job 🙏", time: "5 min ago"},
+      {name: "Miguel", country: "Brazil", birthday: "08-27", wish: "To travel the world and help children in need 🌍", time: "8 min ago"},
+      {name: "Emma", country: "UK", birthday: "08-27", wish: "To overcome my fears and start my own business 💪", time: "12 min ago"},
+      {name: "Anonymous", country: "India", birthday: "08-27", wish: "Peace for my family and a house by the ocean 🏡", time: "15 min ago"},
+      {name: "Alex", country: "Canada", birthday: "08-27", wish: "To write a book that inspires others to dream big ✨", time: "18 min ago"}
+    ];
+
+    // Render wishes
+    function renderWishes() {
+      const grid = document.getElementById('wishesGrid');
+      const savedWishes = JSON.parse(localStorage.getItem('userWishes') || '[]');
+      const allWishes = [...savedWishes.slice(-3), ...sampleWishes].slice(0, 6);
+      
+      grid.innerHTML = allWishes.map(wish => `
+        <div class="wish-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="font-semibold text-gold">${wish.name || 'Anonymous'}</div>
+            <div class="text-xs text-muted">${wish.time || 'Just now'}</div>
+          </div>
+          <div class="text-sm text-muted mb-2">${wish.country} ${wish.birthday ? '• ' + wish.birthday : ''}</div>
+          <div class="text-white leading-relaxed">"${wish.wish}"</div>
+        </div>
+      `).join('');
+    }
+
+    // Modal functions
+    function openWishModal() {
+      document.getElementById('wishModal').classList.remove('hidden');
+      document.getElementById('wishModal').classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeWishModal() {
+      document.getElementById('wishModal').classList.add('hidden');
+      document.getElementById('wishModal').classList.remove('flex');
+      document.body.style.overflow = 'auto';
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.add('hidden');
+      document.getElementById('successModal').classList.remove('flex');
+      document.body.style.overflow = 'auto';
+    }
+
+    // Confetti effect
+    function createConfetti() {
+      const confetti = document.getElementById('confetti');
+      const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'];
+      
+      for (let i = 0; i < 50; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 3 + 's';
+        confetti.appendChild(piece);
+        
+        setTimeout(() => piece.remove(), 3000);
+      }
+    }
+
+    // Form submission
+    document.getElementById('wishForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const wishData = {
+        name: formData.get('name') || 'Anonymous',
+        wish: formData.get('wish'),
+        birthday: formData.get('birthday'),
+        country: formData.get('country'),
+        timestamp: new Date().toISOString(),
+        time: 'Just now'
+      };
+
+      // Save to localStorage
+      const savedWishes = JSON.parse(localStorage.getItem('userWishes') || '[]');
+      savedWishes.push(wishData);
+      localStorage.setItem('userWishes', JSON.stringify(savedWishes));
+
+      // Close wish modal and show success
+      closeWishModal();
+      document.getElementById('successModal').classList.remove('hidden');
+      document.getElementById('successModal').classList.add('flex');
+      
+      // Create confetti
+      createConfetti();
+      
+      // Update wishes display
+      setTimeout(() => {
+        renderWishes();
+      }, 1000);
+
+      // Reset form
+      e.target.reset();
+    });
+
+    // Event listeners
+    document.getElementById('makeWishBtn').addEventListener('click', openWishModal);
+    document.getElementById('makeWishBtn2').addEventListener('click', openWishModal);
+
+    // Initialize
+    renderWishes();
+
+    // Auto-refresh wishes every 30 seconds
+    setInterval(() => {
+      if (Math.random() > 0.5) {
+        renderWishes();
+      }
+    }, 30000);
+  </script>
+</body>
+</html>
