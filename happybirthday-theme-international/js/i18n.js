@@ -94,6 +94,16 @@
             'cycle_complete': '周期完成 - 重新开始...',
             'new_chance_coming': '✨ 新机会来了！ ✨',
             
+            // Optimized UI
+            'make_your_birthday_wish': '许下你的生日愿望',
+            'make_my_wish_now': '立即许愿',
+            'free_takes_1_minute_join': '免费 • 只需1分钟 • 加入',
+            'wishers_worldwide': '全球许愿者',
+            'see_wishes_below': '查看下方愿望',
+            'live_birthday_wishes': '实时生日愿望',
+            'click_any_star_to_send_blessings': '点击任意星星发送祝福',
+            'make_your_wish': '许下愿望',
+            
             // Loading states
             'loading': '加载中...',
             'no_stars_yet': '天空中还没有星星。成为第一个许愿的人！',

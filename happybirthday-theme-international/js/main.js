@@ -9,8 +9,8 @@
     // Initialize optimized form
     initOptimizedForm();
     
-    // Initialize sacred countdown
-    initSacredCountdown();
+    // Initialize sacred countdown - DISABLED for optimized flow
+    // initSacredCountdown();
     
     // Initialize stats
     loadStats();
@@ -53,15 +53,30 @@
     };
     
     // Event listeners
-    $('#makeWishBtn, #makeWishBtn2').on('click', function() {
+    // Make Wish button click handler - 支持新的大师级按钮
+    $(document).on('click', '#makeWishBtn, #makeWishBtn2, .cta-button-epic', function(e) {
+        e.preventDefault();
+        console.log('Make wish button clicked');
         openWishModal();
     });
     
-    // Form submission
+    // Form submission - 使用pipeline系统
     $('#wishForm').on('submit', function(e) {
         e.preventDefault();
+        console.log('📝 Form submitted - checking pipeline availability');
         
-        const $form = $(this);
+        // 检查pipeline是否可用
+        if (window.wishPipeline && typeof window.wishPipeline.startPipeline === 'function') {
+            console.log('✅ Using pipeline system');
+            window.wishPipeline.startPipeline(this);
+        } else {
+            console.log('⚠️ Pipeline not available, using fallback');
+            handleFormSubmissionFallback($(this));
+        }
+    });
+    
+    // 备用的简单提交流程
+    function handleFormSubmissionFallback($form) {
         const $submitBtn = $form.find('button[type="submit"]');
         const originalText = $submitBtn.text();
         
@@ -71,25 +86,18 @@
         // Get form data
         const formData = {
             action: 'submit_wish',
-            name: $form.find('input[name="name"]').val(),
-            wish: $form.find('textarea[name="wish"]').val(),
-            birthday: $form.find('input[name="birthday"]').val(),
-            country: $form.find('input[name="country"]').val(),
-            nonce: $form.find('input[name="wish_nonce"]').val()
+            name: $form.find('input[name="name"]').val() || '',
+            wish: $form.find('textarea[name="wish"]').val() || '',
+            nonce: happybirthday_ajax.nonce
         };
         
-        // Track form submission attempt
-        trackEvent('wish_form_submitted', {
-            has_name: !!formData.name,
-            has_birthday: !!formData.birthday,
-            has_country: !!formData.country,
-            wish_length: formData.wish.length,
-            timestamp: new Date().toISOString()
-        });
+        console.log('📤 Submitting with fallback method:', formData);
         
         // Submit via AJAX
         $.post(happybirthday_ajax.ajax_url, formData)
             .done(function(response) {
+                console.log('📡 Fallback response:', response);
+                
                 if (response.success) {
                     // Close wish modal and show success
                     closeWishModal();
@@ -107,37 +115,22 @@
                         loadStats();
                     }, 1000);
                     
-                    // Track successful submission with slogan context
-                    trackEvent('wish_submitted_success', {
-                        wish_id: response.data.wish_id,
-                        slogan_context: 'where_birthday_wishes_come_true',
-                        conversion_source: 'main_cta',
-                        timestamp: new Date().toISOString()
-                    });
+                    console.log('✅ Wish submitted successfully via fallback');
                     
                 } else {
-                    alert('Error: ' + response.data);
-                    
-                    // Track submission error
-                    trackEvent('wish_submission_error', {
-                        error: response.data,
-                        timestamp: new Date().toISOString()
-                    });
+                    console.error('❌ Submission failed:', response.data);
+                    alert('Error: ' + (response.data?.message || response.data || 'Unknown error'));
                 }
             })
-            .fail(function() {
+            .fail(function(xhr, status, error) {
+                console.error('❌ Network error:', xhr.status, error);
                 alert('Network error. Please try again.');
-                
-                // Track network error
-                trackEvent('wish_submission_network_error', {
-                    timestamp: new Date().toISOString()
-                });
             })
             .always(function() {
                 // Re-enable button
-                $submitBtn.prop('disabled', false).text(originalText);
+                showSubmitLoading($submitBtn, false);
             });
-    });
+    }
     
     // Load statistics
     function loadStats() {
@@ -237,6 +230,7 @@
                 $star.addClass('superstar');
             }
             $star.data('wish', wish);
+            $star.attr('data-wish-id', wish.id); // Add wish ID for highlighting
             $star.on('click', function(){ openWishDetail(wish, $(this)); });
             $star.on('mouseenter', function(){ $(this).css('transform','scale(1.3)'); createStarTrail($(this)); })
                  .on('mouseleave', function(){ $(this).css('transform','scale(1)'); });
@@ -1181,27 +1175,71 @@
         setTimeout(() => playTone(784, 0.1, 0.2), 200); // G note
     }
     
+    // Global audio context - initialized on first user interaction
+    let audioContext = null;
+    let audioInitialized = false;
+    let userHasInteracted = false;
+
+    function initAudioContext() {
+        if (!audioContext && !audioInitialized) {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                audioInitialized = true;
+                console.log('Audio context initialized');
+            } catch (e) {
+                console.log('Audio not supported:', e);
+                audioInitialized = true; // Prevent further attempts
+            }
+        }
+        return audioContext;
+    }
+    
     function playTone(frequency, duration, volume = 0.1) {
+        // Only play sound after user interaction
+        if (!userHasInteracted) {
+            console.log('Audio blocked: no user interaction yet');
+            return;
+        }
+
         try {
-            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            const oscillator = audioContext.createOscillator();
-            const gainNode = audioContext.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(audioContext.destination);
-            
-            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-            oscillator.type = 'sine';
-            
-            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-            gainNode.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.01);
-            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
-            
-            oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + duration);
+            const ctx = initAudioContext();
+            if (!ctx) return;
+
+            // Resume context if suspended (required by browser policy)
+            if (ctx.state === 'suspended') {
+                ctx.resume().then(() => {
+                    playToneInternal(ctx, frequency, duration, volume);
+                }).catch(e => {
+                    console.log('Could not resume audio context:', e);
+                });
+            } else {
+                playToneInternal(ctx, frequency, duration, volume);
+            }
         } catch (e) {
             // Fallback for browsers that don't support Web Audio API
-            console.log('Audio not supported');
+            console.log('Audio not supported:', e);
+        }
+    }
+
+    function playToneInternal(ctx, frequency, duration, volume) {
+        try {
+            const oscillator = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0, ctx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+            
+            oscillator.start(ctx.currentTime);
+            oscillator.stop(ctx.currentTime + duration);
+        } catch (e) {
+            console.log('Error playing tone:', e);
         }
     }
     
@@ -1643,12 +1681,24 @@
     }
     if (typeof window.initializeSound !== 'function') {
         window.initializeSound = function() {
-            // Try to warm up audio context by playing a very short, silent tone
-            try {
-                if (typeof playTone === 'function') {
-                    playTone(440, 0.05, 0.0001);
-                }
-            } catch (e) {}
+            // Setup audio context initialization on first user interaction
+            const initOnFirstInteraction = () => {
+                userHasInteracted = true;
+                initAudioContext();
+                console.log('User interaction detected, audio enabled');
+                
+                // Remove listeners after first interaction
+                document.removeEventListener('click', initOnFirstInteraction);
+                document.removeEventListener('touchstart', initOnFirstInteraction);
+                document.removeEventListener('keydown', initOnFirstInteraction);
+            };
+
+            // Add listeners for user interactions
+            document.addEventListener('click', initOnFirstInteraction);
+            document.addEventListener('touchstart', initOnFirstInteraction);
+            document.addEventListener('keydown', initOnFirstInteraction);
+            
+            console.log('Audio initialization listeners added - waiting for user interaction');
         };
     }
     
@@ -1664,12 +1714,935 @@
         
         // Initialize sound
         initializeSound();
+        
+        // Initialize wish modal functionality
+        initializeWishModal();
+        
+        // Initialize form optimization
+        initOptimizedForm();
+        
+        // Initialize mobile optimization
+        initMobileOptimizations();
+        
+        // Initialize hero enhancements
+        initHeroEnhancements();
     });
+
+    // ================================
+    // 首屏增强功能
+    // ================================
     
+    function initHeroEnhancements() {
+        // 实时活动模拟
+        simulateLiveActivity();
+        
+        // CTA按钮增强效果
+        enhanceCTAButton();
+        
+        // 动态计数器更新
+        animateWisherCount();
+        
+        // 视差滚动效果
+        initHeroParallax();
+        
+        // 鼠标跟踪效果
+        initMouseTracking();
+        
+        // 大师级增强效果
+        initMasterpieceEffects();
+        
+        // 移动端优化
+        initMobileEnhancements();
+        
+        // AJAX连接测试
+        testAjaxConnection();
+        
+        // 大师级交互体验
+        initMasterInteractions();
+    }
+    
+    function initMasterpieceEffects() {
+        // 鼠标跟踪动态背景
+        $(document).on('mousemove', function(e) {
+            const mouseX = (e.clientX / window.innerWidth * 100);
+            const mouseY = (e.clientY / window.innerHeight * 100);
+            
+            $('.hero-bg-dynamic').css({
+                '--mouse-x': mouseX + '%',
+                '--mouse-y': mouseY + '%'
+            });
+        });
+        
+        // 标题词汇动态效果
+        $('.title-word').each(function(index) {
+            $(this).on('mouseenter', function() {
+                $(this).css({
+                    'animation-play-state': 'paused',
+                    'transform': 'translateY(-10px) scale(1.05)',
+                    'text-shadow': '0 0 20px rgba(255, 215, 0, 0.8)'
+                });
+            }).on('mouseleave', function() {
+                $(this).css({
+                    'animation-play-state': 'running',
+                    'transform': '',
+                    'text-shadow': ''
+                });
+            });
+        });
+        
+        // 信任卡片交互增强
+        $('.trust-card').on('mouseenter', function() {
+            $(this).find('.trust-icon').css({
+                'transform': 'rotate(360deg) scale(1.2)',
+                'transition': 'transform 0.6s ease'
+            });
+        }).on('mouseleave', function() {
+            $(this).find('.trust-icon').css({
+                'transform': 'rotate(0deg) scale(1)',
+                'transition': 'transform 0.6s ease'
+            });
+        });
+        
+        // 动态计数器增强
+        enhanceEpicCounter();
+    }
+    
+    function enhanceEpicCounter() {
+        let currentCount = 0;
+        const targetCount = Math.floor(Math.random() * 2000) + 1000; // 1000-3000随机数
+        
+        const countUp = () => {
+            if (currentCount < targetCount) {
+                const increment = Math.ceil((targetCount - currentCount) / 30);
+                currentCount += increment;
+                
+                const formattedCount = currentCount.toLocaleString();
+                $('#wishCountEpic, #wishCount').text(formattedCount);
+                
+                // 添加数字变化效果
+                $('#wishCountEpic').css({
+                    'transform': 'scale(1.1)',
+                    'transition': 'transform 0.1s ease'
+                });
+                
+                setTimeout(() => {
+                    $('#wishCountEpic').css('transform', 'scale(1)');
+                }, 100);
+                
+                setTimeout(countUp, 80);
+            }
+        };
+        
+        setTimeout(countUp, 1500); // 延迟1.5秒开始动画
+    }
+    
+    function initMobileEnhancements() {
+        // 检测移动设备
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        const isTouch = 'ontouchstart' in window;
+        
+        if (isMobile || isTouch) {
+            console.log('📱 Mobile device detected, applying mobile enhancements');
+            
+            // 移动端按钮增强
+            $('.cta-button-epic').css({
+                'min-height': '60px',
+                'font-size': '1.2rem',
+                'padding': '20px 32px'
+            });
+            
+            // 触摸反馈
+            $('.cta-button-epic, .trust-card').on('touchstart', function() {
+                $(this).addClass('touch-feedback');
+            }).on('touchend', function() {
+                setTimeout(() => {
+                    $(this).removeClass('touch-feedback');
+                }, 150);
+            });
+            
+            // 防止双击缩放
+            $('.cta-button-epic').css('touch-action', 'manipulation');
+            
+            // 简化动画（移动端性能优化）
+            if (window.innerWidth <= 768) {
+                $('.hero-orb, .ambient-light, .network-node').css({
+                    'animation-duration': '20s',
+                    'animation-timing-function': 'linear'
+                });
+                
+                // 减少粒子效果
+                $('.hero-bg-particles').css('opacity', '0.5');
+            }
+            
+            // 移动端视口修复
+            const viewport = document.querySelector('meta[name=viewport]');
+            if (viewport) {
+                viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+            }
+        }
+        
+        // 屏幕方向变化处理
+        window.addEventListener('orientationchange', function() {
+            setTimeout(() => {
+                // 重新计算尺寸
+                if (typeof initHeroParallax === 'function') {
+                    initHeroParallax();
+                }
+            }, 500);
+        });
+        
+        // 添加触摸反馈CSS
+        if (!document.getElementById('mobile-touch-styles')) {
+            const touchStyles = document.createElement('style');
+            touchStyles.id = 'mobile-touch-styles';
+            touchStyles.innerHTML = `
+                .touch-feedback {
+                    transform: scale(0.98) !important;
+                    opacity: 0.8 !important;
+                    transition: all 0.1s ease !important;
+                }
+                
+                @media (max-width: 768px) {
+                    .hero-content-container {
+                        padding: 0 16px;
+                    }
+                    
+                    .hero-title-epic {
+                        text-align: center;
+                        word-break: break-word;
+                    }
+                    
+                    .cta-button-epic {
+                        width: 100% !important;
+                        max-width: 320px !important;
+                        margin: 0 auto !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                    }
+                }
+            `;
+            document.head.appendChild(touchStyles);
+        }
+    }
+    
+    function testAjaxConnection() {
+        // 延迟测试，确保页面加载完成
+        setTimeout(() => {
+            console.log('🔧 Testing AJAX connection...');
+            
+            if (typeof happybirthday_ajax === 'undefined') {
+                console.error('❌ happybirthday_ajax not defined');
+                return;
+            }
+            
+            $.ajax({
+                url: happybirthday_ajax.ajax_url,
+                method: 'POST',
+                data: {
+                    action: 'test_ajax',
+                    nonce: happybirthday_ajax.nonce
+                },
+                timeout: 5000,
+                success: function(response) {
+                    console.log('✅ AJAX test successful:', response);
+                },
+                error: function(xhr, status, error) {
+                    console.error('❌ AJAX test failed:', {
+                        status: xhr.status,
+                        statusText: xhr.statusText,
+                        responseText: xhr.responseText,
+                        error: error
+                    });
+                }
+            });
+        }, 2000);
+    }
+    
+    // ================================
+    // 世界级大师交互体验系统
+    // ================================
+    
+    function initMasterInteractions() {
+        console.log("🎭 Initializing Master-Level Interactions");
+        
+        // 3D鼠标跟踪
+        init3DMouseTracking();
+        
+        // 高级粒子交互
+        initAdvancedParticleInteraction();
+        
+        // 沉浸式音效系统
+        initImmersiveAudio();
+        
+        // 情感化反馈
+        initEmotionalFeedback();
+        
+        // 视差深度效果
+        initParallaxDepth();
+    }
+    
+    // 3D鼠标跟踪
+    function init3DMouseTracking() {
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+        
+        $(document).on("mousemove", function(e) {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+            
+            // 3D变换应用
+            $(".icon-sacred-container").css({
+                "transform": `rotateY(${mouseX * 15}deg) rotateX(${mouseY * -10}deg) translateZ(20px)`
+            });
+            
+            $(".hero-title-epic").css({
+                "transform": `perspective(1000px) rotateY(${mouseX * 5}deg) rotateX(${mouseY * -3}deg)`
+            });
+            
+            // 光束跟随
+            $(".light-beam").each(function(index) {
+                const offset = (index - 2) * 0.1;
+                $(this).css({
+                    "transform": `translateX(${mouseX * 20 + offset * 50}px) rotateZ(${mouseX * 10}deg)`
+                });
+            });
+        });
+        
+        // 平滑动画
+        function animate3D() {
+            targetX += (mouseX - targetX) * 0.05;
+            targetY += (mouseY - targetY) * 0.05;
+            
+            $(".cta-button-epic").css({
+                "transform": `perspective(1000px) rotateY(${targetX * 8}deg) rotateX(${targetY * -5}deg) translateZ(10px)`
+            });
+            
+            requestAnimationFrame(animate3D);
+        }
+        animate3D();
+    }
+    
+    // 高级粒子交互
+    function initAdvancedParticleInteraction() {
+        // 鼠标磁场效应
+        $(document).on("mousemove", function(e) {
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            
+            $(".storm-particle").each(function() {
+                const $particle = $(this);
+                const rect = this.getBoundingClientRect();
+                const particleX = rect.left + rect.width / 2;
+                const particleY = rect.top + rect.height / 2;
+                
+                const distance = Math.sqrt(
+                    Math.pow(mouseX - particleX, 2) + Math.pow(mouseY - particleY, 2)
+                );
+                
+                if (distance < 150) {
+                    const force = (150 - distance) / 150;
+                    const angle = Math.atan2(mouseY - particleY, mouseX - particleX);
+                    
+                    $particle.css({
+                        "transform": `translate(${Math.cos(angle) * force * 20}px, ${Math.sin(angle) * force * 20}px) scale(${1 + force * 0.5})`,
+                        "opacity": 1 + force * 0.5
+                    });
+                } else {
+                    $particle.css({
+                        "transform": "translate(0px, 0px) scale(1)",
+                        "opacity": ""
+                    });
+                }
+            });
+        });
+    }
+    
+    // 沉浸式音效系统
+    function initImmersiveAudio() {
+        // 创建空间音效
+        function createSpatialTone(frequency, x, y) {
+            if (!userHasInteracted) return;
+            
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                console.log('Audio context not available:', e);
+            }
+        }
+        
+        // 交互音效
+        $(".cta-button-epic").on("mouseenter", function() {
+            createSpatialTone(440, 0, 0);
+        });
+        
+        $(".title-word").on("mouseenter", function() {
+            const index = $(this).index();
+            createSpatialTone(220 + index * 55, (index - 2) * 0.5, 0.5);
+        });
+    }
+    
+    // 情感化反馈
+    function initEmotionalFeedback() {
+        // 心跳效果
+        function createHeartbeat() {
+            $(".sacred-candle-enhanced").addClass("heartbeat-pulse");
+            setTimeout(() => {
+                $(".sacred-candle-enhanced").removeClass("heartbeat-pulse");
+            }, 600);
+        }
+        
+        // 定期心跳
+        setInterval(createHeartbeat, 4000);
+        
+        // 交互反馈
+        $(".cta-button-epic").on("click", function() {
+            // 创建涟漪效果
+            const $ripple = $("<div class='emotional-ripple'></div>");
+            $(this).append($ripple);
+            
+            setTimeout(() => {
+                $ripple.remove();
+            }, 1000);
+            
+            // 全屏闪光
+            $("body").addClass("emotional-flash");
+            setTimeout(() => {
+                $("body").removeClass("emotional-flash");
+            }, 200);
+        });
+    }
+    
+    // 视差深度效果
+    function initParallaxDepth() {
+        $(window).on("scroll", function() {
+            const scrolled = $(window).scrollTop();
+            const rate = scrolled * -0.5;
+            
+            $(".hero-background-layers").css("transform", `translateY(${rate}px)`);
+            $(".advanced-lighting-system").css("transform", `translateY(${rate * 0.3}px)`);
+            $(".hero-ambient-lights").css("transform", `translateY(${rate * 0.7}px)`);
+        });
+    }
+    
+    function simulateLiveActivity() {
+        const activities = [
+            '有人刚刚许了一个愿望...',
+            'Someone just made a wish...',
+            '一个新的愿望正在启航...',
+            'A new dream is taking flight...',
+            '又有人找到了自己的魔法...',
+            'Another soul found their magic...',
+            '愿望的力量正在聚集...',
+            'Wish energy is gathering...'
+        ];
+        
+        let currentIndex = 0;
+        const $liveActivity = $('#liveActivity, #liveActivityEpic');
+        
+        setInterval(() => {
+            if ($liveActivity.length) {
+                $liveActivity.fadeOut(500, function() {
+                    $(this).text(activities[currentIndex]).fadeIn(500);
+                    currentIndex = (currentIndex + 1) % activities.length;
+                });
+            }
+        }, 4000);
+    }
+    
+    function enhanceCTAButton() {
+        const $ctaBtn = $('#makeWishBtn, .cta-button-epic');
+        
+        if ($ctaBtn.length) {
+            // 鼠标进入效果
+            $ctaBtn.on('mouseenter', function() {
+                $(this).addClass('cta-hover-enhanced');
+                
+                // 创建粒子爆发效果
+                createCTAParticles($(this));
+                
+                // 播放音效
+                if (typeof playSound === 'function') {
+                    playSound('hover');
+                }
+            });
+            
+            $ctaBtn.on('mouseleave', function() {
+                $(this).removeClass('cta-hover-enhanced');
+            });
+            
+            // 点击效果增强
+            $ctaBtn.on('click', function(e) {
+                // 创建点击波纹效果
+                createClickRipple($(this), e);
+                
+                // 增强的音效
+                if (typeof playSound === 'function') {
+                    playSound('open');
+                }
+            });
+        }
+    }
+    
+    function createCTAParticles($button) {
+        const buttonPos = $button.offset();
+        const buttonWidth = $button.outerWidth();
+        const buttonHeight = $button.outerHeight();
+        
+        for (let i = 0; i < 8; i++) {
+            const $particle = $('<div class="cta-particle">✨</div>');
+            
+            $particle.css({
+                position: 'fixed',
+                left: buttonPos.left + Math.random() * buttonWidth + 'px',
+                top: buttonPos.top + Math.random() * buttonHeight + 'px',
+                fontSize: '12px',
+                color: '#ffd700',
+                pointerEvents: 'none',
+                zIndex: 10000,
+                animation: `ctaParticleFloat 2s ease-out forwards`
+            });
+            
+            $('body').append($particle);
+            
+            setTimeout(() => $particle.remove(), 2000);
+        }
+    }
+    
+    function createClickRipple($button, event) {
+        const $ripple = $('<div class="click-ripple"></div>');
+        const buttonPos = $button.offset();
+        const x = event.pageX - buttonPos.left;
+        const y = event.pageY - buttonPos.top;
+        
+        $ripple.css({
+            position: 'absolute',
+            left: x + 'px',
+            top: y + 'px',
+            width: '0px',
+            height: '0px',
+            background: 'rgba(255, 255, 255, 0.6)',
+            borderRadius: '50%',
+            transform: 'translate(-50%, -50%)',
+            animation: 'rippleExpand 0.6s ease-out forwards'
+        });
+        
+        $button.css('position', 'relative').append($ripple);
+        
+        setTimeout(() => $ripple.remove(), 600);
+    }
+    
+    function animateWisherCount() {
+        // 动态更新许愿者数量
+        let currentCount = 0;
+        const targetCount = Math.floor(Math.random() * 1000) + 500; // 500-1500随机数
+        
+        const countUp = () => {
+            if (currentCount < targetCount) {
+                currentCount += Math.ceil((targetCount - currentCount) / 20);
+                $('#wishCount').text(currentCount.toLocaleString());
+                setTimeout(countUp, 50);
+            }
+        };
+        
+        setTimeout(countUp, 1000); // 延迟1秒开始动画
+    }
+    
+    function initHeroParallax() {
+        $(window).on('scroll', function() {
+            const scrollTop = $(this).scrollTop();
+            const windowHeight = $(this).height();
+            const scrollPercent = Math.min(scrollTop / windowHeight, 1);
+            
+            // 背景视差
+            $('.hero-bg-gradient').css({
+                'transform': `translateY(${scrollPercent * 50}px) scale(${1 + scrollPercent * 0.1})`
+            });
+            
+            // 粒子视差
+            $('.hero-orb-1').css('transform', `translateY(${scrollPercent * 30}px)`);
+            $('.hero-orb-2').css('transform', `translateY(${scrollPercent * -20}px)`);
+            $('.hero-orb-3').css('transform', `translateY(${scrollPercent * 40}px)`);
+            
+            // 内容渐出
+            $('.hero-masterpiece .text-center').css({
+                'opacity': 1 - scrollPercent * 0.8,
+                'transform': `translateY(${scrollPercent * -30}px)`
+            });
+        });
+    }
+    
+    function initMouseTracking() {
+        let mouseX = 0;
+        let mouseY = 0;
+        
+        $(document).on('mousemove', function(e) {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            
+            // 光球跟随鼠标轻微移动
+            $('.hero-orb-1').css('transform', `translate(${mouseX * 10}px, ${mouseY * 10}px)`);
+            $('.hero-orb-2').css('transform', `translate(${mouseX * -5}px, ${mouseY * -5}px)`);
+            $('.hero-orb-3').css('transform', `translate(${mouseX * 8}px, ${mouseY * 8}px)`);
+            
+            // 图标轻微跟随
+            $('.hero-main-icon').css('transform', `translate(${mouseX * 3}px, ${mouseY * 3}px)`);
+        });
+    }
+
+    // ================================
+    // 许愿模态框功能
+    // ================================
+    
+    function initializeWishModal() {
+        // Make Wish buttons
+        $(document).on('click', '#makeWishBtn, #makeWishBtn2, .cta-button-epic', function(e) {
+            e.preventDefault();
+            openWishModal();
+        });
+        
+        // Close modal handlers
+        $(document).on('click', '.modal-backdrop', function(e) {
+            if (e.target === this) {
+                closeWishModal();
+            }
+        });
+        
+        // Success modal close
+        $(document).on('click', '#successModal .modal-backdrop', function(e) {
+            if (e.target === this) {
+                closeSuccessModal();
+            }
+        });
+        
+        // ESC key to close modals
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeWishModal();
+                closeSuccessModal();
+            }
+        });
+    }
+    
+    function openWishModal() {
+        const $modal = $('#wishModal');
+        if ($modal.length) {
+            $modal.removeClass('hidden').addClass('flex');
+            
+            // Focus on textarea
+            setTimeout(() => {
+                const $textarea = $modal.find('textarea');
+                if ($textarea.length) {
+                    $textarea.focus();
+                }
+            }, 100);
+            
+            // Play modal open sound
+            if (typeof playSound === 'function') {
+                playSound('open');
+            }
+            
+            // Track modal open
+            if (typeof trackEvent === 'function') {
+                trackEvent('wish_modal_opened', {
+                    source: 'main_cta',
+                    timestamp: new Date().toISOString()
+                });
+            }
+        }
+    }
+    
+    function closeWishModal() {
+        const $modal = $('#wishModal');
+        if ($modal.length) {
+            $modal.addClass('hidden').removeClass('flex');
+        }
+    }
+    
+    function closeSuccessModal() {
+        const $modal = $('#successModal');
+        if ($modal.length) {
+            $modal.addClass('hidden').removeClass('flex');
+            
+            // Scroll to wish wall to show the new wish
+            const $wishWall = $('#starryWishWall');
+            if ($wishWall.length && $wishWall.offset()) {
+                $('html, body').animate({
+                    scrollTop: $wishWall.offset().top - 100
+                }, 1000);
+            }
+        }
+    }
+
+    // Make functions globally accessible for onclick handlers
+    window.closeWishModal = closeWishModal;
+    window.closeSuccessModal = closeSuccessModal;
+    
+    // ================================
+    // 移动端优化功能
+    // ================================
+    
+    function initMobileOptimizations() {
+        // Detect mobile device
+        const isMobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        const isTablet = /iPad|Android/i.test(navigator.userAgent) && window.innerWidth >= 768;
+        
+        if (isMobile || window.innerWidth <= 768) {
+            $('body').addClass('mobile-device');
+            
+            // Optimize touch interactions
+            optimizeTouchInteractions();
+            
+            // Optimize modals for mobile
+            optimizeMobileModals();
+            
+            // Optimize star wall for mobile
+            optimizeMobileStarWall();
+            
+            // Add mobile-specific event listeners
+            addMobileEventListeners();
+        }
+        
+        // Handle orientation change
+        $(window).on('orientationchange resize', function() {
+            setTimeout(() => {
+                handleOrientationChange();
+            }, 100);
+        });
+    }
+    
+    function optimizeTouchInteractions() {
+        // Increase touch targets for mobile
+        $('.star-wish, .celebrity-star').css({
+            'min-width': '44px',
+            'min-height': '44px'
+        });
+        
+        // Add touch feedback
+        $(document).on('touchstart', '.star-wish, .celebrity-star, .magic-button, .wish-submit-btn', function() {
+            $(this).addClass('touch-active');
+        }).on('touchend touchcancel', '.star-wish, .celebrity-star, .magic-button, .wish-submit-btn', function() {
+            $(this).removeClass('touch-active');
+        });
+        
+        // Prevent double-tap zoom on buttons
+        $('.magic-button, .wish-submit-btn, .action-btn').on('touchend', function(e) {
+            e.preventDefault();
+            $(this).trigger('click');
+        });
+    }
+    
+    function optimizeMobileModals() {
+        // Make modals full-screen on mobile
+        const $wishModal = $('#wishModal');
+        const $successModal = $('#successModal');
+        const $slipModal = $('#slipModal');
+        
+        [$wishModal, $successModal, $slipModal].forEach($modal => {
+            if ($modal.length) {
+                $modal.addClass('mobile-modal');
+            }
+        });
+        
+        // Adjust modal content for mobile
+        $('.modal-content').css({
+            'max-height': '90vh',
+            'overflow-y': 'auto'
+        });
+        
+        // Fix iOS viewport issues
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+            // Prevent zoom on input focus
+            $('input, textarea, select').attr('data-original-font-size', function() {
+                return $(this).css('font-size');
+            }).on('focus', function() {
+                $(this).css('font-size', '16px');
+            }).on('blur', function() {
+                const originalSize = $(this).attr('data-original-font-size');
+                if (originalSize) {
+                    $(this).css('font-size', originalSize);
+                }
+            });
+        }
+    }
+    
+    function optimizeMobileStarWall() {
+        const $wall = $('#starryWishWall');
+        if (!$wall.length) return;
+        
+        // Adjust star density for mobile
+        if (window.innerWidth <= 480) {
+            $wall.addClass('mobile-star-wall');
+            
+            // Reduce particle effects on low-end devices
+            if (navigator.hardwareConcurrency <= 2) {
+                $wall.addClass('low-performance');
+            }
+        }
+        
+        // Add swipe gestures for mobile
+        let startX = 0;
+        let startY = 0;
+        
+        $wall.on('touchstart', function(e) {
+            startX = e.originalEvent.touches[0].clientX;
+            startY = e.originalEvent.touches[0].clientY;
+        });
+        
+        $wall.on('touchmove', function(e) {
+            e.preventDefault(); // Prevent scrolling
+        });
+        
+        $wall.on('touchend', function(e) {
+            const endX = e.originalEvent.changedTouches[0].clientX;
+            const endY = e.originalEvent.changedTouches[0].clientY;
+            const diffX = startX - endX;
+            const diffY = startY - endY;
+            
+            // Detect swipe gestures
+            if (Math.abs(diffX) > Math.abs(diffY)) {
+                if (Math.abs(diffX) > 50) {
+                    if (diffX > 0) {
+                        // Swipe left - could trigger some action
+                        console.log('Swipe left detected');
+                    } else {
+                        // Swipe right
+                        console.log('Swipe right detected');
+                    }
+                }
+            }
+        });
+    }
+    
+    function addMobileEventListeners() {
+        // Add shake to make wish (fun Easter egg)
+        if (window.DeviceMotionEvent) {
+            let shakeThreshold = 15;
+            let lastUpdate = 0;
+            let lastShake = 0;
+            let x = 0, y = 0, z = 0, lastX = 0, lastY = 0, lastZ = 0;
+            
+            window.addEventListener('devicemotion', function(e) {
+                const currentTime = new Date().getTime();
+                
+                if ((currentTime - lastUpdate) > 100) {
+                    const diffTime = currentTime - lastUpdate;
+                    lastUpdate = currentTime;
+                    
+                    x = e.accelerationIncludingGravity.x;
+                    y = e.accelerationIncludingGravity.y;
+                    z = e.accelerationIncludingGravity.z;
+                    
+                    const speed = Math.abs(x + y + z - lastX - lastY - lastZ) / diffTime * 10000;
+                    
+                    if (speed > shakeThreshold && (currentTime - lastShake) > 1000) {
+                        lastShake = currentTime;
+                        
+                        // Show shake hint
+                        showShakeHint();
+                    }
+                    
+                    lastX = x;
+                    lastY = y;
+                    lastZ = z;
+                }
+            });
+        }
+        
+        // Handle visibility change (app backgrounding)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                // Pause animations to save battery
+                $('body').addClass('animations-paused');
+            } else {
+                // Resume animations
+                $('body').removeClass('animations-paused');
+            }
+        });
+    }
+    
+    function handleOrientationChange() {
+        // Recalculate star positions
+        if (typeof loadUnifiedSky === 'function') {
+            setTimeout(() => {
+                loadUnifiedSky();
+            }, 300);
+        }
+        
+        // Adjust modal sizes
+        $('.modal-content').css('max-height', window.innerHeight * 0.9 + 'px');
+    }
+    
+    function showShakeHint() {
+        const $hint = $('<div class="shake-hint">📱 摇一摇许愿！</div>');
+        $hint.css({
+            position: 'fixed',
+            top: '20px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'rgba(255, 215, 0, 0.9)',
+            color: '#000',
+            padding: '10px 20px',
+            borderRadius: '20px',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            zIndex: 9999,
+            animation: 'fadeInOut 2s ease-out forwards'
+        });
+        
+        $('body').append($hint);
+        
+        // Auto-remove
+        setTimeout(() => {
+            $hint.remove();
+        }, 2000);
+        
+        // Open wish modal after shake
+        setTimeout(() => {
+            if (!$('#wishModal').hasClass('flex')) {
+                openWishModal();
+            }
+        }, 500);
+    }
+
     // ================================
     // 优化表单功能
     // ================================
     
+    function showSubmitLoading($btn, isLoading) {
+        const $btnText = $btn.find('.btn-text');
+        const $btnLoading = $btn.find('.btn-loading');
+        
+        if (isLoading) {
+            $btn.prop('disabled', true);
+            if ($btnText.length && $btnLoading.length) {
+                $btnText.addClass('hidden');
+                $btnLoading.removeClass('hidden');
+            } else {
+                $btn.text('提交中...');
+            }
+        } else {
+            $btn.prop('disabled', false);
+            if ($btnText.length && $btnLoading.length) {
+                $btnText.removeClass('hidden');
+                $btnLoading.addClass('hidden');
+            } else {
+                $btn.text('🌟 Make My Wish');
+            }
+        }
+    }
+
     function initOptimizedForm() {
         // Character counter for wish textarea
         const $wishTextarea = $('.wish-textarea');
@@ -1831,10 +2804,11 @@
     // 神圣10秒圆形倒计时功能
     // ================================
     
-    let countdownInterval;
-    let currentSeconds = 10;
-    let isUrgentMode = false;
-    let countdownCycle = 0;
+    // 倒计时变量声明
+    var countdownInterval;
+    var currentSeconds = 10;
+    var isUrgentMode = false;
+    var countdownCycle = 0;
     
     function initSacredCountdown() {
         console.log('Initializing Sacred Countdown...');
@@ -2100,7 +3074,7 @@
             console.log('Sacred sound failed:', e);
         }
     };
-
+    
     // Expose functions globally
     window.trackEvent = trackEvent;
     window.createConfetti = createConfetti;
@@ -2113,5 +3087,5 @@
     window.closeCelebrityDetail = closeCelebrityDetail;
     window.initOptimizedForm = initOptimizedForm;
     window.showSubmitLoading = showSubmitLoading;
-    });
+});
 })(jQuery);

@@ -27,6 +27,34 @@ msgstr "Live wishes happening now"
 msgid "wishes made today"
 msgstr "wishes made today"
 
+#: Brand Settings
+msgid "Brand Settings"
+msgstr "Brand Settings"
+
+msgid "Main Slogan"
+msgstr "Main Slogan"
+
+msgid "The main brand slogan displayed prominently"
+msgstr "The main brand slogan displayed prominently"
+
+msgid "Sub Slogan"
+msgstr "Sub Slogan"
+
+msgid "The supporting slogan that explains the empowerment"
+msgstr "The supporting slogan that explains the empowerment"
+
+msgid "Hero Title"
+msgstr "Hero Title"
+
+msgid "The main headline on the homepage"
+msgstr "The main headline on the homepage"
+
+msgid "CTA Button Text"
+msgstr "CTA Button Text"
+
+msgid "The main call-to-action button text"
+msgstr "The main call-to-action button text"
+
 #: index.php:62
 msgid "Make My Wish Come True"
 msgstr "Make My Wish Come True"

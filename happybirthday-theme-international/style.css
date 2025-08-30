@@ -1,7 +1,45 @@
+/* 移动端紧急样式修复 */
+@media (max-width: 768px) {
+    body, html {
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+        background: #0a0a0f !important;
+        font-size: 16px !important;
+        -webkit-text-size-adjust: 100% !important;
+        -moz-text-size-adjust: 100% !important;
+        -ms-text-size-adjust: 100% !important;
+    }
+    
+    #wpadminbar, .admin-bar, #wp-toolbar, .wp-toolbar {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        overflow: hidden !important;
+    }
+    
+    .theme-container {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        z-index: 999999 !important;
+        background: linear-gradient(135deg, #0a0a0f 0%, #1a0f2e 50%, #0f0a1a 100%) !important;
+    }
+    
+    .hero-masterpiece-v2 {
+        position: relative !important;
+        width: 100% !important;
+        min-height: 100vh !important;
+        padding: 20px 16px !important;
+        box-sizing: border-box !important;
+    }
+}
 /*
 Theme Name: HappyBirthday.art
-Description: Where Birthday Wishes Come True - A magical birthday wish theme with real celebrity birthdays and full internationalization support
-Version: 2.0.0
+Description: Where Birthday Wishes Take Flight - A magical birthday wish theme with real celebrity birthdays and full internationalization support
+Version: 6.3.0
 Text Domain: happybirthday
 Domain Path: /languages
 Author: HappyBirthday Team
@@ -111,18 +149,1625 @@ body::before {
   50% { opacity: 1; transform: scale(1.05); }
 }
 
-/* 重置WordPress默认样式 */
-body.home {
+/* 强制重置WordPress默认样式 */
+body, body.home, body.single, body.page {
   background: var(--bg) !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-#page, #content, .site-main {
-  background: transparent !important;
+/* 隐藏WordPress默认元素 */
+.site-header, .site-footer, .site-navigation, 
+.wp-block-navigation, .wp-block-site-title,
+.wp-block-site-tagline, .wp-block-site-logo {
+  display: none !important;
 }
 
 /* 确保容器样式正确 */
-.wp-site-blocks, .wp-block-group {
+#page, #content, .site-main, .wp-site-blocks, 
+.wp-block-group, .entry-content, .post, article {
   background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* 强制全屏布局 */
+html, body {
+  width: 100% !important;
+  height: 100% !important;
+  overflow-x: hidden !important;
+}
+
+/* 移除WordPress默认边距和填充 */
+.wp-block-post-content, .wp-block-group__inner-container,
+.alignwide, .alignfull {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* 确保模态框默认隐藏，但允许显示 */
+.slip-modal.hidden, #slipModal.hidden, 
+.wish-detail-modal.hidden, #wishDetailModal.hidden {
+  display: none !important;
+}
+
+/* 当模态框需要显示时，覆盖隐藏规则 */
+.slip-modal:not(.hidden) {
+  display: flex !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999 !important;
+}
+
+/* 强制隐藏可能的侧边栏内容 */
+.sidebar, .widget-area, .secondary, 
+.wp-block-widget-area, .wp-block-sidebar {
+  display: none !important;
+}
+
+/* 强制隐藏任何可能的灵签内容显示 */
+.slip-content, .oracle-content, .lot-content,
+.签文解读, .行动建议, .能量值位, .中宫 {
+  display: none !important;
+}
+
+/* 确保主题容器占满全屏 */
+.theme-container {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 1 !important;
+}
+
+/* ================================
+   移动端优化样式
+   ================================ */
+
+/* 移动设备基础样式 */
+.mobile-device {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 触摸反馈 */
+.touch-active {
+  transform: scale(0.95) !important;
+  opacity: 0.8 !important;
+  transition: all 0.1s ease !important;
+}
+
+/* 移动端模态框优化 */
+.mobile-modal-fix {
+  position: relative !important;
+}
+
+.modal-close-btn {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  z-index: 100 !important;
+  width: 32px !important;
+  height: 32px !important;
+  background: rgba(0, 0, 0, 0.3) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 50% !important;
+  color: white !important;
+  font-size: 18px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.modal-close-btn:hover {
+  background: rgba(0, 0, 0, 0.5) !important;
+  transform: scale(1.1) !important;
+}
+
+@media (max-width: 768px) {
+  .mobile-modal .modal-content,
+  .mobile-modal-fix {
+    margin: 20px !important;
+    max-width: calc(100vw - 40px) !important;
+    width: calc(100vw - 40px) !important;
+    max-height: calc(100vh - 40px) !important;
+    border-radius: 16px !important;
+    overflow-y: auto !important;
+  }
+  
+  .mobile-modal {
+    padding: 0 !important;
+  }
+  
+  /* 确保关闭按钮在移动端正确显示 */
+  .modal-close-btn {
+    position: fixed !important;
+    top: 30px !important;
+    right: 30px !important;
+    z-index: 1000 !important;
+    background: rgba(0, 0, 0, 0.7) !important;
+    backdrop-filter: blur(10px) !important;
+  }
+  
+  /* 表单字段移动端优化 */
+  .wish-textarea,
+  .form-input {
+    font-size: 16px !important; /* 防止iOS缩放 */
+    padding: 16px !important;
+    border-radius: 12px !important;
+  }
+  
+  .wish-textarea {
+    min-height: 120px !important;
+  }
+  
+  /* 提交按钮移动端优化 */
+  .wish-submit-btn {
+    padding: 16px 24px !important;
+    font-size: 18px !important;
+    font-weight: bold !important;
+    border-radius: 16px !important;
+    min-height: 56px !important; /* 符合移动端触摸标准 */
+  }
+  
+  /* 标签优化 */
+  label {
+    font-size: 14px !important;
+    margin-bottom: 8px !important;
+  }
+}
+  
+  /* 移动端星空墙优化 */
+  .mobile-star-wall .star-wish,
+  .mobile-star-wall .celebrity-star {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    font-size: 24px !important;
+  }
+  
+  /* 低性能设备优化 */
+  .low-performance .star-wish,
+  .low-performance .celebrity-star {
+    animation: none !important;
+  }
+  
+  .low-performance .particle,
+  .low-performance .star-trail {
+    display: none !important;
+  }
+}
+
+/* 小屏幕优化 */
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 2rem !important;
+  }
+  
+  .magic-button {
+    padding: 12px 24px !important;
+    font-size: 16px !important;
+  }
+  
+  .wish-textarea {
+    font-size: 16px !important; /* 防止iOS缩放 */
+    min-height: 100px !important;
+  }
+  
+  .modal-content {
+    padding: 16px !important;
+  }
+  
+  /* 星空墙移动端适配 */
+  .starry-wish-wall {
+    min-height: 300px !important;
+    padding: 20px 10px !important;
+  }
+}
+
+/* 横屏优化 */
+@media (max-width: 768px) and (orientation: landscape) {
+  .hero-title {
+    font-size: 1.8rem !important;
+  }
+  
+  .starry-wish-wall {
+    min-height: 250px !important;
+  }
+}
+
+/* 动画暂停（省电模式） */
+.animations-paused * {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+/* 摇一摇提示动画 */
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  20% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+}
+
+/* 触摸目标最小尺寸 */
+.star-wish, .celebrity-star, .magic-button, .wish-submit-btn, .action-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* iOS安全区域适配 */
+@supports (padding: max(0px)) {
+  .mobile-device .theme-container {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* 防止双击缩放 */
+.magic-button, .wish-submit-btn, .action-btn {
+  touch-action: manipulation;
+}
+
+/* ================================
+   大师级首屏设计 V2.0
+   ================================ */
+
+/* 主容器 - 升级版 */
+.hero-masterpiece-v2 {
+  background: radial-gradient(ellipse at center, rgba(26, 15, 46, 0.95) 0%, rgba(10, 10, 15, 1) 100%);
+  position: relative;
+  overflow: hidden;
+  perspective: 1000px;
+}
+
+/* 多层背景系统 */
+.hero-background-layers {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.hero-bg-primary {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(139, 69, 19, 0.15) 0%,
+    rgba(255, 215, 0, 0.08) 25%,
+    rgba(138, 43, 226, 0.12) 50%,
+    rgba(255, 20, 147, 0.08) 75%,
+    rgba(0, 191, 255, 0.12) 100%
+  );
+  animation: primaryGradientFlow 25s ease-in-out infinite;
+}
+
+.hero-bg-dynamic {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(255, 215, 0, 0.1) 0%,
+    rgba(255, 215, 0, 0.05) 30%,
+    transparent 60%
+  );
+  animation: dynamicShift 15s ease-in-out infinite;
+}
+
+.hero-bg-particles {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(2px 2px at 20% 30%, #ffd700, transparent),
+    radial-gradient(2px 2px at 40% 70%, #8a2be2, transparent),
+    radial-gradient(1px 1px at 90% 40%, #ff1493, transparent),
+    radial-gradient(1px 1px at 10% 80%, #00bfff, transparent);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: particlesDrift 30s linear infinite;
+}
+
+@keyframes primaryGradientFlow {
+  0%, 100% { opacity: 0.4; transform: scale(1) rotate(0deg); }
+  25% { opacity: 0.6; transform: scale(1.05) rotate(1deg); }
+  50% { opacity: 0.5; transform: scale(1.08) rotate(-0.5deg); }
+  75% { opacity: 0.7; transform: scale(1.03) rotate(0.8deg); }
+}
+
+@keyframes dynamicShift {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.3; }
+  33% { transform: scale(1.1) rotate(120deg); opacity: 0.5; }
+  66% { transform: scale(0.9) rotate(240deg); opacity: 0.4; }
+}
+
+@keyframes particlesDrift {
+  0% { transform: translateX(0%) translateY(0%); }
+  25% { transform: translateX(5%) translateY(-2%); }
+  50% { transform: translateX(-3%) translateY(-5%); }
+  75% { transform: translateX(-7%) translateY(-3%); }
+  100% { transform: translateX(0%) translateY(0%); }
+}
+
+/* 环境光效系统 */
+.hero-ambient-lights {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ambient-light {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.ambient-light-main {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.2) 0%, transparent 70%);
+  top: 20%;
+  left: 20%;
+  animation: ambientFloat 20s ease-in-out infinite;
+}
+
+.ambient-light-secondary {
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+  top: 60%;
+  right: 20%;
+  animation: ambientFloat 25s ease-in-out infinite reverse;
+}
+
+.ambient-light-accent {
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, rgba(255, 20, 147, 0.18) 0%, transparent 70%);
+  bottom: 30%;
+  left: 30%;
+  animation: ambientFloat 18s ease-in-out infinite;
+  animation-delay: 5s;
+}
+
+@keyframes ambientFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+  25% { transform: translate(20px, -15px) scale(1.1); opacity: 0.5; }
+  50% { transform: translate(-10px, -25px) scale(0.9); opacity: 0.4; }
+  75% { transform: translate(-25px, 10px) scale(1.05); opacity: 0.6; }
+}
+
+/* 浮动光球群 */
+.floating-orbs {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+.hero-orb-large {
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.4) 0%, rgba(255, 215, 0, 0.1) 50%, transparent 100%);
+  top: 15%;
+  left: 10%;
+  animation: orbFloat 20s ease-in-out infinite;
+}
+
+.hero-orb-medium {
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle, rgba(138, 43, 226, 0.5) 0%, rgba(138, 43, 226, 0.1) 50%, transparent 100%);
+  top: 70%;
+  right: 15%;
+  animation: orbFloat 15s ease-in-out infinite;
+  animation-delay: 5s;
+}
+
+.hero-orb-small {
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle, rgba(255, 20, 147, 0.4) 0%, rgba(255, 20, 147, 0.1) 50%, transparent 100%);
+  bottom: 20%;
+  left: 25%;
+  animation: orbFloat 12s ease-in-out infinite;
+  animation-delay: 8s;
+}
+
+.hero-orb-tiny {
+  width: 40px;
+  height: 40px;
+  background: radial-gradient(circle, rgba(0, 191, 255, 0.6) 0%, rgba(0, 191, 255, 0.1) 50%, transparent 100%);
+  top: 40%;
+  right: 30%;
+  animation: orbFloat 10s ease-in-out infinite;
+  animation-delay: 3s;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0px) translateX(0px) scale(1); opacity: 0.4; }
+  25% { transform: translateY(-30px) translateX(15px) scale(1.1); opacity: 0.7; }
+  50% { transform: translateY(-20px) translateX(-20px) scale(0.9); opacity: 0.5; }
+  75% { transform: translateY(-40px) translateX(10px) scale(1.05); opacity: 0.6; }
+}
+
+/* 星光粒子网络 */
+.star-network {
+  position: absolute;
+  inset: 0;
+}
+
+.network-node {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffd700;
+  border-radius: 50%;
+  left: var(--x);
+  top: var(--y);
+  box-shadow: 0 0 15px #ffd700;
+  animation: networkPulse 4s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+.network-node::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: networkRings 6s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes networkPulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.5); }
+}
+
+@keyframes networkRings {
+  0%, 100% { opacity: 0.2; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.8); }
+}
+
+/* 神圣图标系统 */
+.hero-icon-masterpiece {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.icon-sacred-container {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.sacred-candle-enhanced {
+  position: relative;
+  z-index: 5;
+}
+
+.candle-body {
+  width: 70px;
+  height: 90px;
+  background: linear-gradient(180deg, #8b4513 0%, #d2691e 40%, #ffd700 100%);
+  border-radius: 12px 12px 60% 60%;
+  position: relative;
+  animation: candleBodyFlicker 6s ease-in-out infinite;
+  box-shadow: 
+    0 0 20px rgba(255, 215, 0, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.2);
+}
+
+.candle-flame {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 25px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 165, 0, 0.8) 30%,
+    rgba(255, 69, 0, 0.7) 70%,
+    transparent 100%
+  );
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: flameFlicker 3s ease-in-out infinite alternate;
+}
+
+.flame-aura {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 50px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 215, 0, 0.4) 0%,
+    rgba(255, 165, 0, 0.2) 50%,
+    transparent 100%
+  );
+  border-radius: 50%;
+  animation: auraBreath 4s ease-in-out infinite;
+  filter: blur(2px);
+}
+
+@keyframes candleBodyFlicker {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.02) rotate(0.5deg); }
+  50% { transform: scale(0.98) rotate(-0.3deg); }
+  75% { transform: scale(1.01) rotate(0.2deg); }
+}
+
+@keyframes flameFlicker {
+  0% { transform: translateX(-50%) scale(1) skew(0deg, 0deg); }
+  100% { transform: translateX(-50%) scale(1.1) skew(2deg, 1deg); }
+}
+
+@keyframes auraBreath {
+  0%, 100% { opacity: 0.3; transform: translateX(-50%) scale(1); }
+  50% { opacity: 0.6; transform: translateX(-50%) scale(1.2); }
+}
+
+/* 环绕光环 */
+.sacred-rings {
+  position: absolute;
+  inset: 0;
+}
+
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 215, 0, 0.3);
+  top: 50%;
+  left: 50%;
+}
+
+.ring-inner {
+  width: 140px;
+  height: 140px;
+  transform: translate(-50%, -50%);
+  animation: ringRotate 20s linear infinite;
+}
+
+.ring-middle {
+  width: 180px;
+  height: 180px;
+  transform: translate(-50%, -50%);
+  animation: ringRotate 30s linear infinite reverse;
+  border-color: rgba(138, 43, 226, 0.2);
+}
+
+.ring-outer {
+  width: 220px;
+  height: 220px;
+  transform: translate(-50%, -50%);
+  animation: ringRotate 40s linear infinite;
+  border-color: rgba(255, 20, 147, 0.2);
+}
+
+@keyframes ringRotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* 能量脉冲 */
+.energy-pulses {
+  position: absolute;
+  inset: 0;
+}
+
+.pulse {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border: 3px solid rgba(255, 215, 0, 0.4);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: energyPulse 3s ease-out infinite;
+}
+
+.pulse-1 { animation-delay: 0s; }
+.pulse-2 { animation-delay: 1s; }
+.pulse-3 { animation-delay: 2s; }
+
+@keyframes energyPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2);
+    opacity: 0;
+  }
+}
+
+/* 主容器 */
+.hero-masterpiece {
+  background: radial-gradient(ellipse at center, rgba(26, 15, 46, 0.9) 0%, rgba(10, 10, 15, 1) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 动态渐变背景 */
+.hero-bg-gradient {
+  background: linear-gradient(
+    135deg,
+    rgba(139, 69, 19, 0.1) 0%,
+    rgba(255, 215, 0, 0.05) 25%,
+    rgba(138, 43, 226, 0.1) 50%,
+    rgba(255, 20, 147, 0.05) 75%,
+    rgba(0, 191, 255, 0.1) 100%
+  );
+  animation: heroGradientShift 20s ease-in-out infinite;
+}
+
+@keyframes heroGradientShift {
+  0%, 100% { opacity: 0.3; transform: scale(1) rotate(0deg); }
+  25% { opacity: 0.5; transform: scale(1.05) rotate(1deg); }
+  50% { opacity: 0.4; transform: scale(1.1) rotate(-0.5deg); }
+  75% { opacity: 0.6; transform: scale(1.03) rotate(0.8deg); }
+}
+
+/* 增强的粒子系统 */
+.hero-particles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(1px);
+  animation: heroOrbFloat 15s ease-in-out infinite;
+}
+
+.hero-orb-1 {
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.3) 0%, rgba(255, 215, 0, 0.1) 50%, transparent 100%);
+  top: 20%;
+  left: 10%;
+  animation-delay: 0s;
+}
+
+.hero-orb-2 {
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle, rgba(138, 43, 226, 0.4) 0%, rgba(138, 43, 226, 0.1) 50%, transparent 100%);
+  top: 60%;
+  right: 15%;
+  animation-delay: 5s;
+}
+
+.hero-orb-3 {
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle, rgba(255, 20, 147, 0.3) 0%, rgba(255, 20, 147, 0.1) 50%, transparent 100%);
+  bottom: 30%;
+  left: 20%;
+  animation-delay: 10s;
+}
+
+@keyframes heroOrbFloat {
+  0%, 100% { transform: translateY(0px) translateX(0px) scale(1); opacity: 0.3; }
+  25% { transform: translateY(-20px) translateX(10px) scale(1.1); opacity: 0.6; }
+  50% { transform: translateY(-10px) translateX(-15px) scale(0.9); opacity: 0.4; }
+  75% { transform: translateY(-30px) translateX(5px) scale(1.05); opacity: 0.5; }
+}
+
+/* 星光粒子 */
+.hero-star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #ffd700;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #ffd700;
+  left: var(--x);
+  top: var(--y);
+  animation: heroStarTwinkle 3s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes heroStarTwinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.5); }
+}
+
+/* 震撼的视觉图标 */
+.hero-icon-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-main-icon {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.floating-candle-enhanced {
+  width: 60px;
+  height: 80px;
+  background: linear-gradient(180deg, #8b4513 0%, #d2691e 50%, #ffd700 100%);
+  border-radius: 10px 10px 50% 50%;
+  position: relative;
+  z-index: 3;
+  animation: candleFlicker 4s ease-in-out infinite;
+}
+
+.floating-candle-enhanced::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 20px;
+  background: radial-gradient(ellipse, rgba(255, 165, 0, 0.9) 0%, rgba(255, 69, 0, 0.7) 50%, transparent 100%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: flameFlicker 2s ease-in-out infinite alternate;
+}
+
+@keyframes candleFlicker {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.02) rotate(0.5deg); }
+  50% { transform: scale(0.98) rotate(-0.3deg); }
+  75% { transform: scale(1.01) rotate(0.2deg); }
+}
+
+@keyframes flameFlicker {
+  0% { transform: translateX(-50%) scale(1) skew(0deg); opacity: 0.9; }
+  100% { transform: translateX(-50%) scale(1.1) skew(2deg); opacity: 1; }
+}
+
+.icon-aura {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: auraBreath 6s ease-in-out infinite;
+  z-index: 1;
+}
+
+.icon-rings {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border: 2px solid rgba(255, 215, 0, 0.3);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: ringsPulse 8s ease-in-out infinite;
+  z-index: 2;
+}
+
+.icon-rings::before {
+  content: '';
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: ringsPulse 8s ease-in-out infinite reverse;
+}
+
+@keyframes auraBreath {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.2; }
+  50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.4; }
+}
+
+@keyframes ringsPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+  50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.6; }
+}
+
+/* 情感化标题 */
+.hero-title-container {
+  position: relative;
+}
+
+.hero-title-main {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 25%, #ffffff 50%, #ffed4e 75%, #ffd700 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+  animation: titleGlow 4s ease-in-out infinite;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-title-underline {
+  width: 200px;
+  height: 4px;
+  background: linear-gradient(90deg, transparent 0%, #ffd700 50%, transparent 100%);
+  margin: 20px auto 0;
+  border-radius: 2px;
+  animation: underlineGlow 3s ease-in-out infinite;
+}
+
+@keyframes titleGlow {
+  0%, 100% { text-shadow: 0 0 30px rgba(255, 215, 0, 0.5), 0 0 60px rgba(255, 215, 0, 0.2); }
+  50% { text-shadow: 0 0 40px rgba(255, 215, 0, 0.8), 0 0 80px rgba(255, 215, 0, 0.4); }
+}
+
+@keyframes underlineGlow {
+  0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); opacity: 0.7; }
+  50% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); opacity: 1; }
+}
+
+/* 强化的价值主张 */
+.hero-value-prop {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-slogan {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  animation: sloganFloat 6s ease-in-out infinite;
+}
+
+.hero-sub-slogan {
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+  animation: subSloganFloat 6s ease-in-out infinite;
+  animation-delay: 1s;
+}
+
+@keyframes sloganFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes subSloganFloat {
+  0%, 100% { transform: translateY(0px); opacity: 0.85; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+
+/* 超级CTA按钮 */
+.hero-cta-container {
+  position: relative;
+  z-index: 3;
+}
+
+.cta-spotlight {
+  position: relative;
+  display: inline-block;
+  padding: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+  animation: spotlightPulse 4s ease-in-out infinite;
+}
+
+.hero-super-cta {
+  position: relative;
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffc107 100%);
+  color: #8b4513;
+  font-size: 1.5rem;
+  font-weight: bold;
+  padding: 20px 40px;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 
+    0 10px 30px rgba(255, 215, 0, 0.4),
+    0 0 0 1px rgba(255, 215, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  text-shadow: 0 1px 2px rgba(139, 69, 19, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-super-cta:hover {
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 
+    0 20px 40px rgba(255, 215, 0, 0.6),
+    0 0 0 2px rgba(255, 215, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, #ffed4e 0%, #ffd700 50%, #ffb300 100%);
+}
+
+.hero-super-cta:active {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.cta-icon {
+  font-size: 1.8rem;
+  animation: iconBounce 2s ease-in-out infinite;
+}
+
+.cta-text {
+  position: relative;
+  z-index: 2;
+}
+
+.cta-shimmer {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
+  animation: shimmerSweep 3s ease-in-out infinite;
+  border-radius: 25px;
+}
+
+@keyframes spotlightPulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes iconBounce {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes shimmerSweep {
+  0% { left: -100%; }
+  50% { left: 100%; }
+  100% { left: 100%; }
+}
+
+/* 增强的社会证明 */
+.hero-social-proof {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.social-proof-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 12px 24px;
+  border-radius: 25px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.proof-count {
+  font-weight: bold;
+  color: #ffd700;
+  font-size: 1.2em;
+  animation: countPulse 2s ease-in-out infinite;
+}
+
+.live-activity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  animation: liveActivityFade 4s ease-in-out infinite;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  background: #00ff00;
+  border-radius: 50%;
+  animation: liveDotPulse 2s ease-in-out infinite;
+}
+
+@keyframes countPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+@keyframes liveActivityFade {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes liveDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.7; }
+}
+
+/* 信任元素 */
+.hero-trust-elements {
+  margin-top: 40px;
+}
+
+.trust-badges {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.trust-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(5px);
+  transition: all 0.3s ease;
+}
+
+.trust-badge:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.trust-icon {
+  font-size: 1.5rem;
+  animation: trustIconFloat 3s ease-in-out infinite;
+}
+
+.trust-text {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+  text-align: center;
+}
+
+@keyframes trustIconFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2px); }
+}
+
+/* 引导元素 */
+.hero-guide {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.scroll-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.6);
+  animation: scrollIndicatorFloat 3s ease-in-out infinite;
+}
+
+.scroll-text {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.scroll-arrow {
+  width: 20px;
+  height: 20px;
+  border-right: 2px solid rgba(255, 255, 255, 0.6);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.6);
+  transform: rotate(45deg);
+  animation: arrowBounce 2s ease-in-out infinite;
+}
+
+@keyframes scrollIndicatorFloat {
+  0%, 100% { opacity: 0.6; transform: translateX(-50%); }
+  50% { opacity: 1; transform: translateX(-50%) translateY(-5px); }
+}
+
+@keyframes arrowBounce {
+  0%, 100% { transform: rotate(45deg) translateY(0px); }
+  50% { transform: rotate(45deg) translateY(5px); }
+}
+
+/* 边缘光效 */
+.hero-edge-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.edge-glow {
+  position: absolute;
+  opacity: 0.3;
+  animation: edgeGlow 8s ease-in-out infinite;
+}
+
+.edge-glow-left {
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent 0%, #ffd700 50%, transparent 100%);
+}
+
+.edge-glow-right {
+  right: 0;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent 0%, #8a2be2 50%, transparent 100%);
+  animation-delay: 4s;
+}
+
+.edge-glow-bottom {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #ff1493 50%, transparent 100%);
+  animation-delay: 2s;
+}
+
+@keyframes edgeGlow {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.6; }
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+  .hero-title-main {
+    font-size: 3rem !important;
+  }
+  
+  .hero-slogan {
+    font-size: 1.2rem !important;
+  }
+  
+  .hero-sub-slogan {
+    font-size: 0.9rem !important;
+  }
+  
+  .hero-super-cta {
+    font-size: 1.2rem !important;
+    padding: 16px 32px !important;
+  }
+  
+  .trust-badges {
+    gap: 15px !important;
+  }
+  
+  .hero-orb {
+    display: none; /* 移动端隐藏大光球以提高性能 */
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title-main {
+    font-size: 2.5rem !important;
+  }
+  
+  .hero-main-icon {
+    width: 80px !important;
+    height: 80px !important;
+  }
+  
+  .floating-candle-enhanced {
+    width: 40px !important;
+    height: 60px !important;
+  }
+}
+
+/* 增强交互动画 */
+@keyframes ctaParticleFloat {
+  0% { opacity: 1; transform: translateY(0px) scale(1); }
+  100% { opacity: 0; transform: translateY(-30px) scale(0.5); }
+}
+
+@keyframes rippleExpand {
+  0% { width: 0px; height: 0px; opacity: 1; }
+  100% { width: 200px; height: 200px; opacity: 0; }
+}
+
+.cta-hover-enhanced {
+  animation: ctaHoverPulse 0.3s ease-out !important;
+}
+
+@keyframes ctaHoverPulse {
+  0% { transform: translateY(-5px) scale(1.05); }
+  50% { transform: translateY(-7px) scale(1.08); }
+  100% { transform: translateY(-5px) scale(1.05); }
+}
+
+/* 飞行动画增强效果 */
+@keyframes flightStartPulse {
+  0% { 
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+  }
+  50% { 
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 1;
+  }
+  100% { 
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes flightEndBurst {
+  0% { 
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 1;
+  }
+  50% { 
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 0.8;
+  }
+  100% { 
+    transform: translate(-50%, -50%) scale(2);
+    opacity: 0;
+  }
+}
+
+/* 确保Canvas飞行效果可见 */
+#safeFlightCanvas, #flightCanvas {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  pointer-events: none !important;
+  z-index: 1000 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* 增强星空墙的可见性 */
+#starryWishWall {
+  position: relative !important;
+  min-height: 400px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  border-radius: 20px !important;
+}
+
+/* 飞行效果动画 */
+@keyframes flightFeedbackPulse {
+  0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+@keyframes flightFeedbackFadeOut {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+}
+
+@keyframes trailPointFade {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+}
+
+/* ================================
+   Slip Modal 样式修复
+   ================================ */
+
+.slip-modal {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.8) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 9999 !important;
+  padding: 20px !important;
+}
+
+/* 强制显示slip modal当它不是hidden时 */
+#slipModal:not(.hidden),
+.slip-modal:not(.hidden) {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* 确保slip modal内容可见 */
+#slipModal .slip-modal-content,
+.slip-modal .slip-modal-content {
+  display: block !important;
+  visibility: visible !important;
+  background: linear-gradient(135deg, #fffbf0 0%, #fff8e1 100%) !important;
+  color: #333 !important;
+  border-radius: 20px !important;
+  max-width: 500px !important;
+  width: 100% !important;
+  margin: auto !important;
+  transform: scale(1) !important;
+  opacity: 1 !important;
+}
+
+/* 修复Tailwind类冲突 */
+#slipModal .bg-gradient-to-br {
+  background: linear-gradient(135deg, #fffbf0 0%, #fff8e1 100%) !important;
+}
+
+#slipModal .from-yellow-50 {
+  background: #fffbf0 !important;
+}
+
+#slipModal .to-orange-50 {
+  background: #fff8e1 !important;
+}
+
+#slipModal .text-gray-800 {
+  color: #1f2937 !important;
+}
+
+#slipModal .text-yellow-700 {
+  color: #a16207 !important;
+}
+
+#slipModal .bg-gray-100 {
+  background: #f3f4f6 !important;
+}
+
+#slipModal .border-yellow-200 {
+  border-color: #fde68a !important;
+}
+
+.slip-modal.hidden {
+  display: none !important;
+}
+
+.slip-modal-content {
+  background: linear-gradient(135deg, #fffbf0 0%, #fff8e1 100%) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3) !important;
+  max-width: 500px !important;
+  width: 100% !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  transform: scale(1) !important;
+  opacity: 1 !important;
+  transition: all 0.3s ease !important;
+}
+
+.slip-modal-content.scale-95 {
+  transform: scale(0.95) !important;
+}
+
+.slip-modal-content.opacity-0 {
+  opacity: 0 !important;
+}
+
+.slip-modal-header {
+  position: relative !important;
+  padding: 24px !important;
+  text-align: center !important;
+  border-bottom: 2px solid #f0c674 !important;
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%) !important;
+  border-radius: 20px 20px 0 0 !important;
+}
+
+.slip-modal-close {
+  position: absolute !important;
+  top: 16px !important;
+  right: 16px !important;
+  width: 32px !important;
+  height: 32px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: none !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 18px !important;
+  color: #666 !important;
+  transition: all 0.2s ease !important;
+}
+
+.slip-modal-close:hover {
+  background: rgba(255, 255, 255, 1) !important;
+  transform: scale(1.1) !important;
+}
+
+.slip-number {
+  font-size: 2rem !important;
+  font-weight: bold !important;
+  color: #8b4513 !important;
+  margin-bottom: 12px !important;
+}
+
+.slip-grade {
+  display: inline-block !important;
+  padding: 8px 16px !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+  border-radius: 20px !important;
+  font-size: 14px !important;
+  font-weight: bold !important;
+  color: #8b4513 !important;
+}
+
+.slip-modal-body {
+  padding: 24px !important;
+}
+
+.slip-title {
+  text-align: center !important;
+  margin-bottom: 20px !important;
+}
+
+.slip-title h3 {
+  font-size: 1.5rem !important;
+  font-weight: bold !important;
+  color: #8b4513 !important;
+  margin: 0 !important;
+}
+
+.slip-poem {
+  background: rgba(255, 248, 220, 0.8) !important;
+  border-left: 4px solid #ffd700 !important;
+  border-radius: 8px !important;
+  padding: 16px !important;
+  margin: 16px 0 !important;
+  font-style: italic !important;
+  line-height: 1.6 !important;
+  color: #5d4037 !important;
+}
+
+.slip-interpretation {
+  background: rgba(240, 248, 255, 0.8) !important;
+  border-radius: 8px !important;
+  padding: 16px !important;
+  margin: 16px 0 !important;
+  line-height: 1.6 !important;
+  color: #37474f !important;
+}
+
+.slip-advice {
+  background: rgba(248, 255, 248, 0.8) !important;
+  border-radius: 8px !important;
+  padding: 16px !important;
+  margin: 16px 0 !important;
+  line-height: 1.6 !important;
+  color: #2e7d32 !important;
+}
+
+.slip-energy {
+  text-align: center !important;
+  padding: 16px !important;
+  background: linear-gradient(135deg, #fff3e0 0%, #ffecb3 100%) !important;
+  border-radius: 12px !important;
+  margin: 16px 0 !important;
+}
+
+.energy-value {
+  font-size: 2rem !important;
+  font-weight: bold !important;
+  color: #ff6f00 !important;
+  text-shadow: 0 2px 4px rgba(255, 111, 0, 0.3) !important;
+}
+
+.palace-info {
+  font-size: 14px !important;
+  color: #6d4c41 !important;
+  margin-top: 8px !important;
+}
+
+.slip-actions {
+  display: flex !important;
+  gap: 12px !important;
+  justify-content: center !important;
+  margin-top: 24px !important;
+}
+
+.slip-action-btn {
+  padding: 12px 24px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-weight: bold !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  font-size: 14px !important;
+}
+
+.bless-wish {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%) !important;
+  color: #8b4513 !important;
+}
+
+.bless-wish:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4) !important;
+}
+
+.view-wall {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%) !important;
+  color: #1565c0 !important;
+}
+
+.view-wall:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(21, 101, 192, 0.3) !important;
+}
+
+/* 新愿望高亮动画 */
+@keyframes newWishPulse {
+  0% { 
+    transform: scale(1.2); 
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+    opacity: 1;
+  }
+  50% { 
+    transform: scale(1.4); 
+    box-shadow: 0 0 30px rgba(255, 215, 0, 1);
+    opacity: 0.9;
+  }
+  100% { 
+    transform: scale(1.2); 
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+    opacity: 1;
+  }
+}
+
+.new-wish-highlight {
+  z-index: 1000 !important;
+  position: relative !important;
+}
+
+/* 改进星星的data属性支持 */
+.star-wish[data-wish-id] {
+  transition: all 0.3s ease;
+}
+
+.star-wish[data-wish-id]:hover {
+  transform: scale(1.1);
+  filter: brightness(1.2);
 }
 
 .hero-title {
@@ -195,6 +1840,37 @@ body.home {
 .magic-button:active::after {
   width: 200px;
   height: 200px;
+}
+
+/* Secondary Magic Button */
+.magic-button-secondary {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 237, 78, 0.3) 50%, rgba(255, 215, 0, 0.2) 100%);
+  color: rgba(255, 215, 0, 0.9);
+  font-weight: 600;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  box-shadow: 
+    0 4px 16px rgba(255, 215, 0, 0.2), 
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.magic-button-secondary:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 
+    0 8px 24px rgba(255, 215, 0, 0.3), 
+    0 0 0 1px rgba(255, 215, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.3) 0%, rgba(255, 237, 78, 0.4) 50%, rgba(255, 215, 0, 0.3) 100%);
+  color: rgba(255, 215, 0, 1);
+}
+
+.magic-button-secondary:active {
+  transform: translateY(-1px) scale(1.01);
+  transition: all 0.1s ease;
 }
 
 .floating-candle {
@@ -2119,3 +3795,1287 @@ input, textarea, select {
         font-size: 20px;
     }
 }
+
+/* ================================
+   移动端适配优化 - 大师级
+   ================================ */
+
+/* 移动端主容器 */
+@media (max-width: 768px) {
+  .hero-masterpiece-v2 {
+    min-height: 100vh;
+    padding: 20px 16px;
+  }
+  
+  /* 背景层移动端优化 */
+  .hero-background-layers {
+    opacity: 0.7; /* 降低背景强度 */
+  }
+  
+  .hero-bg-primary {
+    animation-duration: 35s; /* 减慢动画 */
+  }
+  
+  /* 环境光效移动端优化 */
+  .ambient-light-main {
+    width: 200px;
+    height: 200px;
+  }
+  
+  .ambient-light-secondary {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .ambient-light-accent {
+    width: 100px;
+    height: 100px;
+  }
+  
+  /* 光球群移动端优化 */
+  .hero-orb-large {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .hero-orb-medium {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .hero-orb-small {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .hero-orb-tiny {
+    width: 30px;
+    height: 30px;
+  }
+  
+  /* 神圣图标移动端 */
+  .icon-sacred-container {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .candle-body {
+    width: 50px;
+    height: 70px;
+  }
+  
+  .candle-flame {
+    width: 12px;
+    height: 18px;
+    top: -15px;
+  }
+  
+  .flame-aura {
+    width: 30px;
+    height: 35px;
+    top: -30px;
+  }
+  
+  .ring-inner {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .ring-middle {
+    width: 130px;
+    height: 130px;
+  }
+  
+  .ring-outer {
+    width: 160px;
+    height: 160px;
+  }
+  
+  /* 标题系统移动端 */
+  .hero-title-epic {
+    font-size: clamp(2.5rem, 12vw, 4rem) !important;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  
+  .title-underline-system {
+    width: 200px;
+    margin-top: 20px;
+  }
+  
+  /* 价值主张移动端 */
+  .slogan-epic {
+    font-size: clamp(1.2rem, 6vw, 1.8rem) !important;
+    margin-bottom: 10px;
+  }
+  
+  .sub-slogan-mystical {
+    font-size: clamp(0.9rem, 4vw, 1.1rem) !important;
+    padding: 0 20px;
+  }
+  
+  /* CTA系统移动端 */
+  .cta-button-epic {
+    padding: 20px 32px !important;
+    font-size: 1.2rem !important;
+    border-radius: 25px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .cta-icon-epic {
+    font-size: 1.4rem !important;
+  }
+  
+  .spotlight-rings {
+    inset: -20px;
+  }
+  
+  .ring-2 {
+    inset: -10px;
+  }
+  
+  .ring-3 {
+    inset: -20px;
+  }
+  
+  /* 社会证明移动端 */
+  .proof-main-stat {
+    padding: 12px 24px;
+    font-size: 16px;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+  
+  .proof-count-epic {
+    font-size: 1.2em !important;
+  }
+  
+  /* 信任卡片移动端 */
+  .trust-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    max-width: 400px;
+  }
+  
+  .trust-card {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+  
+  .trust-icon {
+    font-size: 1.5rem !important;
+  }
+  
+  .trust-title {
+    font-size: 14px;
+  }
+  
+  .trust-desc {
+    font-size: 11px;
+  }
+  
+  /* 探索引导移动端 */
+  .hero-exploration-guide {
+    margin-top: 40px;
+  }
+  
+  .guide-text {
+    font-size: 14px;
+  }
+}
+
+/* 超小屏幕适配 */
+@media (max-width: 480px) {
+  .hero-masterpiece-v2 {
+    padding: 16px 12px;
+  }
+  
+  .hero-title-epic {
+    font-size: clamp(2rem, 10vw, 3rem) !important;
+  }
+  
+  .cta-button-epic {
+    padding: 18px 24px !important;
+    font-size: 1.1rem !important;
+    width: 100%;
+    max-width: 300px;
+  }
+  
+  .trust-grid {
+    max-width: 300px;
+  }
+  
+  .trust-card {
+    padding: 16px 12px;
+  }
+  
+  /* 减少动画强度 */
+  .hero-orb,
+  .ambient-light,
+  .network-node {
+    animation-duration: 15s !important;
+  }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+  /* 禁用hover效果，使用active */
+  .cta-button-epic:hover {
+    transform: none;
+  }
+  
+  .cta-button-epic:active {
+    transform: translateY(-4px) scale(1.02);
+    transition: transform 0.1s ease;
+  }
+  
+  .trust-card:hover {
+    transform: none;
+  }
+  
+  .trust-card:active {
+    transform: translateY(-4px) scale(1.02);
+    transition: transform 0.1s ease;
+  }
+  
+  /* 简化动画 */
+  .title-word:hover {
+    animation-play-state: running !important;
+  }
+}
+
+/* 横屏手机适配 */
+@media (max-width: 768px) and (orientation: landscape) {
+  .hero-masterpiece-v2 {
+    min-height: 100vh;
+    padding: 12px 16px;
+  }
+  
+  .hero-title-epic {
+    font-size: clamp(1.8rem, 8vw, 2.5rem) !important;
+    margin-bottom: 12px;
+  }
+  
+  .hero-value-system {
+    margin-bottom: 20px;
+  }
+  
+  .hero-cta-masterpiece {
+    margin-bottom: 20px;
+  }
+  
+  .hero-trust-masterpiece {
+    margin-bottom: 16px;
+  }
+  
+  .trust-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  
+  .trust-card {
+    padding: 12px 8px;
+  }
+  
+  .trust-icon {
+    font-size: 1.2rem !important;
+  }
+  
+  .trust-title {
+    font-size: 12px;
+  }
+  
+  .trust-desc {
+    font-size: 10px;
+  }
+}
+
+
+/* ================================
+   移动端适配优化 - 大师级
+   ================================ */
+
+/* 移动端主容器 */
+@media (max-width: 768px) {
+  .hero-masterpiece-v2 {
+    min-height: 100vh;
+    padding: 20px 16px;
+  }
+  
+  /* 背景层移动端优化 */
+  .hero-background-layers {
+    opacity: 0.7; /* 降低背景强度 */
+  }
+  
+  .hero-bg-primary {
+    animation-duration: 35s; /* 减慢动画 */
+  }
+  
+  /* 环境光效移动端优化 */
+  .ambient-light-main {
+    width: 200px;
+    height: 200px;
+  }
+  
+  .ambient-light-secondary {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .ambient-light-accent {
+    width: 100px;
+    height: 100px;
+  }
+  
+  /* 光球群移动端优化 */
+  .hero-orb-large {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .hero-orb-medium {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .hero-orb-small {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .hero-orb-tiny {
+    width: 30px;
+    height: 30px;
+  }
+  
+  /* 神圣图标移动端 */
+  .icon-sacred-container {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .candle-body {
+    width: 50px;
+    height: 70px;
+  }
+  
+  .candle-flame {
+    width: 12px;
+    height: 18px;
+    top: -15px;
+  }
+  
+  .flame-aura {
+    width: 30px;
+    height: 35px;
+    top: -30px;
+  }
+  
+  .ring-inner {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .ring-middle {
+    width: 130px;
+    height: 130px;
+  }
+  
+  .ring-outer {
+    width: 160px;
+    height: 160px;
+  }
+  
+  /* 标题系统移动端 */
+  .hero-title-epic {
+    font-size: clamp(2.5rem, 12vw, 4rem) !important;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  
+  .title-underline-system {
+    width: 200px;
+    margin-top: 20px;
+  }
+  
+  /* 价值主张移动端 */
+  .slogan-epic {
+    font-size: clamp(1.2rem, 6vw, 1.8rem) !important;
+    margin-bottom: 10px;
+  }
+  
+  .sub-slogan-mystical {
+    font-size: clamp(0.9rem, 4vw, 1.1rem) !important;
+    padding: 0 20px;
+  }
+  
+  /* CTA系统移动端 */
+  .cta-button-epic {
+    padding: 20px 32px !important;
+    font-size: 1.2rem !important;
+    border-radius: 25px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+  
+  .cta-icon-epic {
+    font-size: 1.4rem !important;
+  }
+  
+  .spotlight-rings {
+    inset: -20px;
+  }
+  
+  .ring-2 {
+    inset: -10px;
+  }
+  
+  .ring-3 {
+    inset: -20px;
+  }
+  
+  /* 社会证明移动端 */
+  .proof-main-stat {
+    padding: 12px 24px;
+    font-size: 16px;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+  
+  .proof-count-epic {
+    font-size: 1.2em !important;
+  }
+  
+  /* 信任卡片移动端 */
+  .trust-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    max-width: 400px;
+  }
+  
+  .trust-card {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+  
+  .trust-icon {
+    font-size: 1.5rem !important;
+  }
+  
+  .trust-title {
+    font-size: 14px;
+  }
+  
+  .trust-desc {
+    font-size: 11px;
+  }
+}
+
+/* 超小屏幕适配 */
+@media (max-width: 480px) {
+  .hero-masterpiece-v2 {
+    padding: 16px 12px;
+  }
+  
+  .hero-title-epic {
+    font-size: clamp(2rem, 10vw, 3rem) !important;
+  }
+  
+  .cta-button-epic {
+    padding: 18px 24px !important;
+    font-size: 1.1rem !important;
+    max-width: 280px;
+  }
+  
+  .trust-grid {
+    max-width: 300px;
+  }
+  
+  .trust-card {
+    padding: 16px 12px;
+  }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+  .cta-button-epic:hover {
+    transform: none;
+  }
+  
+  .cta-button-epic:active {
+    transform: translateY(-4px) scale(1.02);
+    transition: transform 0.1s ease;
+  }
+}
+
+
+/* 点击阻挡修复与指针事件优化 */
+.hero-bg-primary, .hero-bg-dynamic, .hero-bg-particles,
+.spotlight-rings, .button-bg-layers, .bg-glow, .bg-shimmer,
+.edge-lights, .corner-decorations { pointer-events: none !important; }
+
+.cta-button-epic { position: relative; z-index: 20; pointer-events: auto; }
+
+
+/* ================================
+   世界级大师视觉系统 V3.0
+   ================================ */
+
+/* 3D 变换基础 */
+.hero-masterpiece-v2 {
+  transform-style: preserve-3d;
+  perspective: 2000px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 高级光影系统 */
+.advanced-lighting-system {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 动态光束 */
+.light-beam {
+  position: absolute;
+  width: 2px;
+  height: 100vh;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 215, 0, 0.8) 30%,
+    rgba(255, 215, 0, 0.4) 70%,
+    transparent 100%
+  );
+  animation: lightBeamSweep 15s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.light-beam:nth-child(1) { left: 10%; animation-delay: 0s; }
+.light-beam:nth-child(2) { left: 30%; animation-delay: 3s; }
+.light-beam:nth-child(3) { left: 50%; animation-delay: 6s; }
+.light-beam:nth-child(4) { left: 70%; animation-delay: 9s; }
+.light-beam:nth-child(5) { left: 90%; animation-delay: 12s; }
+
+@keyframes lightBeamSweep {
+  0%, 100% { 
+    opacity: 0; 
+    transform: rotateZ(-15deg) scaleY(0.5);
+  }
+  25% { 
+    opacity: 0.8; 
+    transform: rotateZ(0deg) scaleY(1);
+  }
+  50% { 
+    opacity: 1; 
+    transform: rotateZ(15deg) scaleY(1.2);
+  }
+  75% { 
+    opacity: 0.6; 
+    transform: rotateZ(0deg) scaleY(1);
+  }
+}
+
+/* 粒子风暴系统 */
+.particle-storm {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.storm-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: radial-gradient(circle, #ffd700 0%, transparent 70%);
+  border-radius: 50%;
+  animation: stormParticleFlow 20s linear infinite;
+}
+
+.storm-particle:nth-child(odd) {
+  animation-duration: 25s;
+  background: radial-gradient(circle, #ff69b4 0%, transparent 70%);
+}
+
+.storm-particle:nth-child(3n) {
+  animation-duration: 18s;
+  background: radial-gradient(circle, #8a2be2 0%, transparent 70%);
+}
+
+@keyframes stormParticleFlow {
+  0% {
+    transform: translateX(-10px) translateY(100vh) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translateX(0px) translateY(90vh) scale(1);
+  }
+  90% {
+    opacity: 1;
+    transform: translateX(100px) translateY(-10vh) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(120px) translateY(-20vh) scale(0);
+  }
+}
+
+/* 神圣图标3D增强 */
+.icon-sacred-container {
+  transform-style: preserve-3d;
+  animation: iconFloat3D 12s ease-in-out infinite;
+}
+
+@keyframes iconFloat3D {
+  0%, 100% { 
+    transform: rotateX(0deg) rotateY(0deg) translateZ(0px);
+  }
+  25% { 
+    transform: rotateX(5deg) rotateY(15deg) translateZ(20px);
+  }
+  50% { 
+    transform: rotateX(-3deg) rotateY(-10deg) translateZ(30px);
+  }
+  75% { 
+    transform: rotateX(8deg) rotateY(5deg) translateZ(15px);
+  }
+}
+
+/* 高级蜡烛效果 */
+.sacred-candle-enhanced {
+  position: relative;
+  filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.6));
+}
+
+.candle-body {
+  background: linear-gradient(
+    180deg,
+    #8b4513 0%,
+    #cd853f 20%,
+    #daa520 40%,
+    #ffd700 60%,
+    #ffff00 80%,
+    #ffffff 100%
+  );
+  box-shadow: 
+    0 0 40px rgba(255, 215, 0, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3),
+    inset 0 -2px 4px rgba(139, 69, 19, 0.3);
+  animation: candleBodyPulse 4s ease-in-out infinite;
+}
+
+@keyframes candleBodyPulse {
+  0%, 100% { 
+    filter: brightness(1) contrast(1);
+    transform: scale(1);
+  }
+  50% { 
+    filter: brightness(1.2) contrast(1.1);
+    transform: scale(1.02);
+  }
+}
+
+/* 超级火焰效果 */
+.candle-flame {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 0, 0.9) 20%,
+    rgba(255, 165, 0, 0.8) 40%,
+    rgba(255, 69, 0, 0.7) 60%,
+    rgba(255, 0, 0, 0.5) 80%,
+    transparent 100%
+  );
+  animation: superFlameFlicker 2s ease-in-out infinite alternate;
+  filter: blur(0.5px);
+}
+
+@keyframes superFlameFlicker {
+  0% { 
+    transform: translateX(-50%) scale(1) skew(0deg, 0deg);
+    filter: blur(0.5px) brightness(1);
+  }
+  25% { 
+    transform: translateX(-50%) scale(1.1) skew(2deg, 1deg);
+    filter: blur(1px) brightness(1.2);
+  }
+  50% { 
+    transform: translateX(-50%) scale(0.95) skew(-1deg, -0.5deg);
+    filter: blur(0.8px) brightness(0.9);
+  }
+  75% { 
+    transform: translateX(-50%) scale(1.15) skew(3deg, 2deg);
+    filter: blur(1.2px) brightness(1.3);
+  }
+  100% { 
+    transform: translateX(-50%) scale(1.05) skew(-2deg, 1deg);
+    filter: blur(0.7px) brightness(1.1);
+  }
+}
+
+/* 多层光环系统 */
+.sacred-rings {
+  animation: ringsEpicRotation 30s linear infinite;
+}
+
+@keyframes ringsEpicRotation {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(90deg) scale(1.05); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  75% { transform: rotate(270deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.ring {
+  border: 3px solid;
+  filter: drop-shadow(0 0 10px currentColor);
+  animation: ringPulseEpic 6s ease-in-out infinite;
+}
+
+.ring-inner {
+  border-color: rgba(255, 215, 0, 0.8);
+  animation-delay: 0s;
+}
+
+.ring-middle {
+  border-color: rgba(138, 43, 226, 0.6);
+  animation-delay: 2s;
+}
+
+.ring-outer {
+  border-color: rgba(255, 20, 147, 0.7);
+  animation-delay: 4s;
+}
+
+@keyframes ringPulseEpic {
+  0%, 100% { 
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.6;
+  }
+  50% { 
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 1;
+  }
+}
+
+
+/* ================================
+   世界级大师视觉系统 V3.0
+   ================================ */
+
+/* 3D 变换基础 */
+.hero-masterpiece-v2 {
+  transform-style: preserve-3d;
+  perspective: 2000px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 高级光影系统 */
+.advanced-lighting-system {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 动态光束 */
+.light-beam {
+  position: absolute;
+  width: 2px;
+  height: 100vh;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 215, 0, 0.8) 30%,
+    rgba(255, 215, 0, 0.4) 70%,
+    transparent 100%
+  );
+  animation: lightBeamSweep 15s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.light-beam:nth-child(1) { left: 10%; animation-delay: 0s; }
+.light-beam:nth-child(2) { left: 30%; animation-delay: 3s; }
+.light-beam:nth-child(3) { left: 50%; animation-delay: 6s; }
+.light-beam:nth-child(4) { left: 70%; animation-delay: 9s; }
+.light-beam:nth-child(5) { left: 90%; animation-delay: 12s; }
+
+@keyframes lightBeamSweep {
+  0%, 100% { 
+    opacity: 0; 
+    transform: rotateZ(-15deg) scaleY(0.5);
+  }
+  25% { 
+    opacity: 0.8; 
+    transform: rotateZ(0deg) scaleY(1);
+  }
+  50% { 
+    opacity: 1; 
+    transform: rotateZ(15deg) scaleY(1.2);
+  }
+  75% { 
+    opacity: 0.6; 
+    transform: rotateZ(0deg) scaleY(1);
+  }
+}
+
+/* 粒子风暴系统 */
+.particle-storm {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.storm-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: radial-gradient(circle, #ffd700 0%, transparent 70%);
+  border-radius: 50%;
+  animation: stormParticleFlow 20s linear infinite;
+}
+
+.storm-particle:nth-child(odd) {
+  animation-duration: 25s;
+  background: radial-gradient(circle, #ff69b4 0%, transparent 70%);
+}
+
+.storm-particle:nth-child(3n) {
+  animation-duration: 18s;
+  background: radial-gradient(circle, #8a2be2 0%, transparent 70%);
+}
+
+@keyframes stormParticleFlow {
+  0% {
+    transform: translateX(-10px) translateY(100vh) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translateX(0px) translateY(90vh) scale(1);
+  }
+  90% {
+    opacity: 1;
+    transform: translateX(100px) translateY(-10vh) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(120px) translateY(-20vh) scale(0);
+  }
+}
+
+/* 神圣图标3D增强 */
+.icon-sacred-container {
+  transform-style: preserve-3d;
+  animation: iconFloat3D 12s ease-in-out infinite;
+}
+
+@keyframes iconFloat3D {
+  0%, 100% { 
+    transform: rotateX(0deg) rotateY(0deg) translateZ(0px);
+  }
+  25% { 
+    transform: rotateX(5deg) rotateY(15deg) translateZ(20px);
+  }
+  50% { 
+    transform: rotateX(-3deg) rotateY(-10deg) translateZ(30px);
+  }
+  75% { 
+    transform: rotateX(8deg) rotateY(5deg) translateZ(15px);
+  }
+}
+
+/* 高级蜡烛效果 */
+.sacred-candle-enhanced {
+  position: relative;
+  filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.6));
+}
+
+.candle-body {
+  background: linear-gradient(
+    180deg,
+    #8b4513 0%,
+    #cd853f 20%,
+    #daa520 40%,
+    #ffd700 60%,
+    #ffff00 80%,
+    #ffffff 100%
+  );
+  box-shadow: 
+    0 0 40px rgba(255, 215, 0, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3),
+    inset 0 -2px 4px rgba(139, 69, 19, 0.3);
+  animation: candleBodyPulse 4s ease-in-out infinite;
+}
+
+@keyframes candleBodyPulse {
+  0%, 100% { 
+    filter: brightness(1) contrast(1);
+    transform: scale(1);
+  }
+  50% { 
+    filter: brightness(1.2) contrast(1.1);
+    transform: scale(1.02);
+  }
+}
+
+/* 超级火焰效果 */
+.candle-flame {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 0, 0.9) 20%,
+    rgba(255, 165, 0, 0.8) 40%,
+    rgba(255, 69, 0, 0.7) 60%,
+    rgba(255, 0, 0, 0.5) 80%,
+    transparent 100%
+  );
+  animation: superFlameFlicker 2s ease-in-out infinite alternate;
+  filter: blur(0.5px);
+}
+
+@keyframes superFlameFlicker {
+  0% { 
+    transform: translateX(-50%) scale(1) skew(0deg, 0deg);
+    filter: blur(0.5px) brightness(1);
+  }
+  25% { 
+    transform: translateX(-50%) scale(1.1) skew(2deg, 1deg);
+    filter: blur(1px) brightness(1.2);
+  }
+  50% { 
+    transform: translateX(-50%) scale(0.95) skew(-1deg, -0.5deg);
+    filter: blur(0.8px) brightness(0.9);
+  }
+  75% { 
+    transform: translateX(-50%) scale(1.15) skew(3deg, 2deg);
+    filter: blur(1.2px) brightness(1.3);
+  }
+  100% { 
+    transform: translateX(-50%) scale(1.05) skew(-2deg, 1deg);
+    filter: blur(0.7px) brightness(1.1);
+  }
+}
+
+
+/* 多层光环系统 */
+.sacred-rings {
+  animation: ringsEpicRotation 30s linear infinite;
+}
+
+@keyframes ringsEpicRotation {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(90deg) scale(1.05); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  75% { transform: rotate(270deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.ring {
+  border: 3px solid;
+  filter: drop-shadow(0 0 10px currentColor);
+  animation: ringPulseEpic 6s ease-in-out infinite;
+}
+
+.ring-inner {
+  border-color: rgba(255, 215, 0, 0.8);
+  animation-delay: 0s;
+}
+
+.ring-middle {
+  border-color: rgba(138, 43, 226, 0.6);
+  animation-delay: 2s;
+}
+
+.ring-outer {
+  border-color: rgba(255, 20, 147, 0.7);
+  animation-delay: 4s;
+}
+
+@keyframes ringPulseEpic {
+  0%, 100% { 
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.6;
+  }
+  50% { 
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 1;
+  }
+}
+
+/* 超级标题效果 */
+.hero-title-epic {
+  position: relative;
+  z-index: 10;
+  transform-style: preserve-3d;
+}
+
+.title-word {
+  display: inline-block;
+  animation: titleWordEpic 10s ease-in-out infinite;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+}
+
+.title-word-1 { animation-delay: 0s; }
+.title-word-2 { animation-delay: 0.3s; }
+.title-word-3 { animation-delay: 0.6s; }
+.title-word-4 { animation-delay: 0.9s; }
+
+@keyframes titleWordEpic {
+  0%, 100% { 
+    transform: translateY(0px) rotateX(0deg) rotateY(0deg) scale(1);
+    filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+  }
+  25% { 
+    transform: translateY(-15px) rotateX(5deg) rotateY(10deg) scale(1.05);
+    filter: drop-shadow(0 0 30px rgba(255, 215, 0, 1));
+  }
+  50% { 
+    transform: translateY(-8px) rotateX(-3deg) rotateY(-5deg) scale(1.02);
+    filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.9));
+  }
+  75% { 
+    transform: translateY(-20px) rotateX(8deg) rotateY(15deg) scale(1.08);
+    filter: drop-shadow(0 0 35px rgba(255, 215, 0, 1.2));
+  }
+}
+
+/* 超级CTA按钮效果 */
+.cta-button-epic {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: ctaButtonFloat 8s ease-in-out infinite;
+  filter: drop-shadow(0 10px 30px rgba(255, 215, 0, 0.4));
+}
+
+@keyframes ctaButtonFloat {
+  0%, 100% { 
+    transform: translateY(0px) rotateX(0deg) scale(1);
+  }
+  25% { 
+    transform: translateY(-8px) rotateX(2deg) scale(1.02);
+  }
+  50% { 
+    transform: translateY(-5px) rotateX(-1deg) scale(1.01);
+  }
+  75% { 
+    transform: translateY(-12px) rotateX(3deg) scale(1.03);
+  }
+}
+
+.cta-button-epic:hover {
+  animation-play-state: paused;
+  transform: translateY(-15px) rotateX(5deg) scale(1.08) !important;
+  filter: drop-shadow(0 20px 50px rgba(255, 215, 0, 0.6)) !important;
+}
+
+/* 高级粒子轨道 */
+.particle-orbit {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd700 0%, rgba(255, 215, 0, 0.3) 50%, transparent 100%);
+  animation: particleOrbit 12s linear infinite;
+}
+
+.particle-orbit:nth-child(1) {
+  animation-delay: 0s;
+  left: 20%;
+  top: 30%;
+}
+
+.particle-orbit:nth-child(2) {
+  animation-delay: 4s;
+  left: 70%;
+  top: 20%;
+  background: radial-gradient(circle, #ff69b4 0%, rgba(255, 105, 180, 0.3) 50%, transparent 100%);
+}
+
+.particle-orbit:nth-child(3) {
+  animation-delay: 8s;
+  left: 50%;
+  top: 70%;
+  background: radial-gradient(circle, #8a2be2 0%, rgba(138, 43, 226, 0.3) 50%, transparent 100%);
+}
+
+@keyframes particleOrbit {
+  0% {
+    transform: rotate(0deg) translateX(100px) rotate(0deg) scale(1);
+    opacity: 0.6;
+  }
+  25% {
+    transform: rotate(90deg) translateX(120px) rotate(-90deg) scale(1.2);
+    opacity: 1;
+  }
+  50% {
+    transform: rotate(180deg) translateX(100px) rotate(-180deg) scale(0.8);
+    opacity: 0.8;
+  }
+  75% {
+    transform: rotate(270deg) translateX(80px) rotate(-270deg) scale(1.1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotate(360deg) translateX(100px) rotate(-360deg) scale(1);
+    opacity: 0.6;
+  }
+}
+
+
+/* 情感化反馈动画 */
+.heartbeat-pulse {
+  animation: heartbeatPulse 0.6s ease-in-out;
+}
+
+@keyframes heartbeatPulse {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.05); }
+  50% { transform: scale(1.1); }
+  75% { transform: scale(1.05); }
+}
+
+.emotional-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.6) 0%, transparent 70%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: emotionalRipple 1s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes emotionalRipple {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 1;
+  }
+  100% {
+    width: 200px;
+    height: 200px;
+    opacity: 0;
+  }
+}
+
+.emotional-flash {
+  position: relative;
+}
+
+.emotional-flash::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.3) 0%, transparent 70%);
+  z-index: 9999;
+  pointer-events: none;
+  animation: emotionalFlash 0.2s ease-out;
+}
+
+@keyframes emotionalFlash {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 高级悬浮效果 */
+.master-hover-effect {
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.master-hover-effect:hover {
+  transform: translateY(-10px) rotateX(5deg) rotateY(5deg) scale(1.05);
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.3));
+}
+
+/* 磁场粒子效果 */
+.magnetic-particle {
+  transition: transform 0.1s ease-out, opacity 0.1s ease-out;
+}
+
+/* 深度视差层 */
+.parallax-layer-1 { transform: translateZ(0px); }
+.parallax-layer-2 { transform: translateZ(50px); }
+.parallax-layer-3 { transform: translateZ(100px); }
+.parallax-layer-4 { transform: translateZ(150px); }
+
+/* 性能优化 */
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+/* 移动端优化 */
+@media (max-width: 768px) {
+  .light-beam {
+    animation-duration: 20s;
+    opacity: 0.5;
+  }
+  
+  .storm-particle {
+    animation-duration: 25s;
+    width: 2px;
+    height: 2px;
+  }
+  
+  .particle-orbit {
+    width: 6px;
+    height: 6px;
+    animation-duration: 15s;
+  }
+  
+  /* 简化3D效果 */
+  .icon-sacred-container,
+  .hero-title-epic,
+  .cta-button-epic {
+    transform: none !important;
+  }
+  
+  /* 保持基础动画 */
+  .title-word {
+    animation: titleWordMobile 8s ease-in-out infinite;
+  }
+  
+  @keyframes titleWordMobile {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-5px) scale(1.02); }
+  }
+}
+
+/* 减少动画选项支持 */
+@media (prefers-reduced-motion: reduce) {
+  .light-beam,
+  .storm-particle,
+  .particle-orbit,
+  .title-word,
+  .cta-button-epic {
+    animation: none !important;
+  }
+  
+  .master-hover-effect:hover {
+    transform: translateY(-5px) scale(1.02);
+  }
+}
+
